@@ -2439,11 +2439,13 @@ contains
     !
     !  add bottom flux for nsm_btf
     !
-    call g_tracer_add(tracer_list,package_name, &
-         name       = 'nsm_btf',                &
-         longname   = 'nsm flux to Sediments',  &
-         units      = 'mol m-2 s-1',            &
-         prog       = .false.                   )
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_add(tracer_list,package_name, &
+           name       = 'nsm_btf',                &
+           longname   = 'nsm flux to Sediments',  &
+           units      = 'mol m-2 s-1',            &
+           prog       = .false.                   )
+    endif
     !
     !  add bottom flux for nmd_btf
     !
@@ -2471,11 +2473,13 @@ contains
      !
     !  add bottom flux for fesm_btf
     !
-    call g_tracer_add(tracer_list,package_name, &
-         name       = 'fesm_btf',                &
-         longname   = 'fesm flux to Sediments',  &
-         units      = 'mol m-2 s-1',            &
-         prog       = .false.                   )
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_add(tracer_list,package_name, &
+           name       = 'fesm_btf',                &
+           longname   = 'fesm flux to Sediments',  &
+           units      = 'mol m-2 s-1',            &
+           prog       = .false.                   )
+    endif
     !
     !  add bottom flux for femd_btf
     !
@@ -2503,11 +2507,13 @@ contains
     !
     !  add bottom flux for psm_btf
     !
-    call g_tracer_add(tracer_list,package_name, &
-         name       = 'psm_btf',                &
-         longname   = 'psm flux to Sediments',  &
-         units      = 'mol m-2 s-1',            &
-         prog       = .false.                   )
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_add(tracer_list,package_name, &
+           name       = 'psm_btf',                &
+           longname   = 'psm flux to Sediments',  &
+           units      = 'mol m-2 s-1',            &
+           prog       = .false.                   )
+    endif
     !
     !  add bottom flux for pmd_btf
     !
@@ -2802,8 +2808,10 @@ contains
 
     call g_tracer_get_values(tracer_list,'nsm','btm_reservoir',phyto(SMP)%fn_btm,isd,jsd)
     phyto(SMP)%fn_btm = phyto(SMP)%fn_btm/dt
-    call g_tracer_get_pointer(tracer_list,'nsm_btf','field',temp_field)
-    temp_field(:,:,1) = phyto(SMP)%fn_btm(:,:)
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_get_pointer(tracer_list,'nsm_btf','field',temp_field)
+      temp_field(:,:,1) = phyto(SMP)%fn_btm(:,:)
+    endif
     call g_tracer_set_values(tracer_list,'nsm','btm_reservoir',0.0)
     used = g_send_data(phyto(SMP)%id_fn_btm,phyto(SMP)%fn_btm, &
     model_time, rmask = grid_tmask(:,:,1),&
@@ -2843,8 +2851,10 @@ contains
 
     call g_tracer_get_values(tracer_list,'fesm','btm_reservoir',phyto(SMP)%ffe_btm,isd,jsd)
     phyto(SMP)%ffe_btm = phyto(SMP)%ffe_btm/dt
-    call g_tracer_get_pointer(tracer_list,'fesm_btf','field',temp_field)
-    temp_field(:,:,1) = phyto(SMP)%ffe_btm(:,:)
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_get_pointer(tracer_list,'fesm_btf','field',temp_field)
+      temp_field(:,:,1) = phyto(SMP)%ffe_btm(:,:)
+    endif
     call g_tracer_set_values(tracer_list,'fesm','btm_reservoir',0.0)
     used = g_send_data(phyto(SMP)%id_ffe_btm,phyto(SMP)%ffe_btm, &
     model_time, rmask = grid_tmask(:,:,1),&
@@ -2881,8 +2891,10 @@ contains
 
     call g_tracer_get_values(tracer_list,'psm','btm_reservoir',phyto(SMP)%fp_btm,isd,jsd)
     phyto(SMP)%fp_btm = phyto(SMP)%fp_btm/dt
-    call g_tracer_get_pointer(tracer_list,'psm_btf','field',temp_field)
-    temp_field(:,:,1) = phyto(SMP)%fp_btm(:,:)
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_get_pointer(tracer_list,'psm_btf','field',temp_field)
+      temp_field(:,:,1) = phyto(SMP)%fp_btm(:,:)
+    endif
     call g_tracer_set_values(tracer_list,'psm','btm_reservoir',0.0)
     used = g_send_data(phyto(SMP)%id_fp_btm,phyto(SMP)%fp_btm, &
     model_time, rmask = grid_tmask(:,:,1),&
@@ -2919,18 +2931,21 @@ contains
     call g_tracer_get_values(tracer_list,'ndi_btf','field',cobalt%f_ndi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nlg_btf','field',cobalt%f_nlg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nmd_btf','field',cobalt%f_nmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pdi_btf','field',cobalt%f_pdi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'plg_btf','field',cobalt%f_plg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pmd_btf','field',cobalt%f_pmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'silg_btf','field',cobalt%f_silg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'simd_btf','field',cobalt%f_simd_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedet_btf','field',cobalt%f_fedet_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedi_btf','field',cobalt%f_fedi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'felg_btf','field',cobalt%f_felg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'femd_btf','field',cobalt%f_femd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
 
     do j = jsc, jec; do i = isc, iec  !{
        if (grid_kmt(i,j) .gt. 0) then !{
@@ -3265,15 +3280,18 @@ contains
     call g_tracer_get_values(tracer_list,'ndi_btf','field',cobalt%f_ndi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nlg_btf','field',cobalt%f_nlg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nmd_btf','field',cobalt%f_nmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedi_btf','field',cobalt%f_fedi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'felg_btf','field',cobalt%f_felg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'femd_btf','field',cobalt%f_femd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pdi_btf','field',cobalt%f_pdi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'plg_btf','field',cobalt%f_plg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pmd_btf','field',cobalt%f_pmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'silg_btf','field',cobalt%f_silg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'simd_btf','field',cobalt%f_simd_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedet_btf','field',cobalt%f_fedet_btf,isd,jsd)
