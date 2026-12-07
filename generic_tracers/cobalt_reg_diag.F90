@@ -745,11 +745,11 @@ module COBALT_reg_diag
          init_time, "medium phytoplankton nitrogen from diatoms", "mol kg-1", &
          missing_value = missing_value1)
 
-    cobalt%id_nlg_diatoms = register_diag_field(package_name, "nlg_misc", axes(1:3), &
+    cobalt%id_nlg_misc = register_diag_field(package_name, "nlg_misc", axes(1:3), &
          init_time, "large phytoplankton nitrogen from misc non-diatoms", "mol kg-1", &
          missing_value = missing_value1)
 
-    cobalt%id_nmd_diatoms = register_diag_field(package_name, "nmd_misc", axes(1:3), &
+    cobalt%id_nmd_misc = register_diag_field(package_name, "nmd_misc", axes(1:3), &
          init_time, "medium phytoplankton nitrogen from misc. non-diatoms", "mol kg-1", &
          missing_value = missing_value1)
     !
