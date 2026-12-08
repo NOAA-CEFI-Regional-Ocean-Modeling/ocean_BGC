@@ -1017,6 +1017,11 @@ contains
                    "medium phytoplankton max sink rate (non-aggregated)", units="m day-1", default=1.0, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "sink_max_Sm", phyto(SMP)%sink_max, &
                    "small phytoplankton max sink rate (non-aggregated)", units="m day-1", default=0.0, scale=I_sperd)
+    ! The vertical movement in g_tracer_vertdiff_G only moves tracers down, and the small phytoplankton
+    ! bottom fluxes are only saved in restart files if sink_max_Sm > 0, so negative values are not allowed.
+    if (min(phyto(DIAZ)%sink_max, phyto(LGP)%sink_max, phyto(MDP)%sink_max, phyto(SMP)%sink_max) < 0.0) &
+      call mpp_error(FATAL, "generic_COBALT: sink_max_Di, sink_max_Lg, sink_max_Md and sink_max_Sm "// &
+                            "must not be negative, because phytoplankton can only sink, not rise.")
     !
     !-----------------------------------------------------------------------
     ! Zooplankton grazing and growth parameters
@@ -2033,19 +2038,31 @@ contains
          btm_reservoir = .true.,   &
          flux_param = (/ 1.0e-3 /) )
     !
-    !    Ndet_fast (Fast sinking detrital/particulate nitrogen)
-    !      ndet_fast, pdet_fast, and associated btf tracers carried by
-    !      the model even if fast-sinking detritus is turned off (e.g., if "do_fastsinking = .false.")
+    !    Fast sinking detritus: ndet_fast, pdet_fast (fast sinking detrital N and P)
+    !      These are only registered if do_fastsinking = .true.
+    !      Otherwise p_ndet_fast and p_pdet_fast point to zero-filled arrays (see user_allocate_arrays).
+    !      The same applies to their bottom flux tracers, ndet_fast_btf and pdet_fast_btf.
     !
-    call g_tracer_add(tracer_list,package_name,         &
-         name       = 'ndet_fast',                      &
-         longname   = 'Fast sinking Detrital Nitrogen', &
-         flux_runoff= .false.,                          &
-         units      = 'mol/kg',                         &
-         prog       = .true.,                           &
-         sink_rate  = cobalt%wsink_fast,                &
-         btm_reservoir = .true.,                        &
-         flux_param = (/ 1.0e-3 /) )
+    if (cobalt%do_fastsinking) then
+      call g_tracer_add(tracer_list,package_name,         &
+           name       = 'ndet_fast',                      &
+           longname   = 'Fast sinking Detrital Nitrogen', &
+           flux_runoff= .false.,                          &
+           units      = 'mol/kg',                         &
+           prog       = .true.,                           &
+           sink_rate  = cobalt%wsink_fast,                &
+           btm_reservoir = .true.,                        &
+           flux_param = (/ 1.0e-3 /) )
+      call g_tracer_add(tracer_list,package_name,         &
+           name       = 'pdet_fast',                      &
+           longname   = 'Fast sinking Detrital Phosphorus', &
+           flux_runoff= .false.,                          &
+           units      = 'mol/kg',                         &
+           prog       = .true.,                           &
+           sink_rate  = cobalt%wsink_fast,                &
+           btm_reservoir = .true.,                        &
+           flux_param = (/ 1.0e-3 /) )
+    endif
     !
     !    NDi (assumed to be facultative N2-fixers, with a variable N:P ratio
     !
@@ -2173,18 +2190,6 @@ contains
          units      = 'mol/kg',                         &
          prog       = .true.,                           &
          sink_rate  = cobalt%wsink,                     &
-         btm_reservoir = .true.,                        &
-         flux_param = (/ 1.0e-3 /) )
-    !
-    !    Pdet_fast (Fast sinking detrital/particulate Phosphorus)
-    !
-    call g_tracer_add(tracer_list,package_name,         &
-         name       = 'pdet_fast',                      &
-         longname   = 'Fast sinking Detrital Phosphorus', &
-         flux_runoff= .false.,                          &
-         units      = 'mol/kg',                         &
-         prog       = .true.,                           &
-         sink_rate  = cobalt%wsink_fast,                &
          btm_reservoir = .true.,                        &
          flux_param = (/ 1.0e-3 /) )
     !
@@ -2422,29 +2427,34 @@ contains
          units      = 'mol m-2 s-1',            &
          prog       = .false.                   )
     !
-    !  ndet_fast_btf (Fast sinking N flux to sediments)
+    !  ndet_fast_btf, pdet_fast_btf (Fast sinking N and P flux to sediments)
     !
-    call g_tracer_add(tracer_list,package_name,&
-         name       = 'ndet_fast_btf',            &
-         longname   = 'Fast sinking N flux to Sediments', &
-         units      = 'mol m-2 s-1',         &
-         prog       = .false.                )
-    !
-    !  pdet_fast_btf (Fast sinking P flux to sediments)
-    !
-    call g_tracer_add(tracer_list,package_name,&
-         name       = 'pdet_fast_btf',            &
-         longname   = 'Fast sinking P flux to Sediments', &
-         units      = 'mol m-2 s-1',         &
-         prog       = .false.                )
+    if (cobalt%do_fastsinking) then
+      call g_tracer_add(tracer_list,package_name,&
+           name       = 'ndet_fast_btf',            &
+           longname   = 'Fast sinking N flux to Sediments', &
+           units      = 'mol m-2 s-1',         &
+           prog       = .false.                )
+      call g_tracer_add(tracer_list,package_name,&
+           name       = 'pdet_fast_btf',            &
+           longname   = 'Fast sinking P flux to Sediments', &
+           units      = 'mol m-2 s-1',         &
+           prog       = .false.                )
+    endif
     !
     !  add bottom flux for nsm_btf
     !
-    call g_tracer_add(tracer_list,package_name, &
-         name       = 'nsm_btf',                &
-         longname   = 'nsm flux to Sediments',  &
-         units      = 'mol m-2 s-1',            &
-         prog       = .false.                   )
+    ! Only the small phytoplankton bottom fluxes are guarded, because sink_max_Sm is 0 by default. The
+    ! diazotrophs and the medium and large phytoplankton sink by default, so guards on their bottom fluxes
+    ! would not make most restart files smaller, but would add more fields that older versions cannot find
+    ! in restart files. If their sinking is turned off in the future, guard these fields in the same way.
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_add(tracer_list,package_name, &
+           name       = 'nsm_btf',                &
+           longname   = 'nsm flux to Sediments',  &
+           units      = 'mol m-2 s-1',            &
+           prog       = .false.                   )
+    endif
     !
     !  add bottom flux for nmd_btf
     !
@@ -2472,11 +2482,13 @@ contains
      !
     !  add bottom flux for fesm_btf
     !
-    call g_tracer_add(tracer_list,package_name, &
-         name       = 'fesm_btf',                &
-         longname   = 'fesm flux to Sediments',  &
-         units      = 'mol m-2 s-1',            &
-         prog       = .false.                   )
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_add(tracer_list,package_name, &
+           name       = 'fesm_btf',                &
+           longname   = 'fesm flux to Sediments',  &
+           units      = 'mol m-2 s-1',            &
+           prog       = .false.                   )
+    endif
     !
     !  add bottom flux for femd_btf
     !
@@ -2504,11 +2516,13 @@ contains
     !
     !  add bottom flux for psm_btf
     !
-    call g_tracer_add(tracer_list,package_name, &
-         name       = 'psm_btf',                &
-         longname   = 'psm flux to Sediments',  &
-         units      = 'mol m-2 s-1',            &
-         prog       = .false.                   )
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_add(tracer_list,package_name, &
+           name       = 'psm_btf',                &
+           longname   = 'psm flux to Sediments',  &
+           units      = 'mol m-2 s-1',            &
+           prog       = .false.                   )
+    endif
     !
     !  add bottom flux for pmd_btf
     !
@@ -2729,15 +2743,17 @@ contains
     model_time, rmask = grid_tmask(:,:,1),&
     is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
 
-	call g_tracer_get_values(tracer_list,'ndet_fast','btm_reservoir',cobalt%fndet_fast_btm,isd,jsd)
-	cobalt%fndet_fast_btm = cobalt%fndet_fast_btm/dt
-	call g_tracer_get_pointer(tracer_list,'ndet_fast_btf','field',temp_field)
-	temp_field(:,:,1) = cobalt%fndet_fast_btm(:,:)
-	call g_tracer_set_values(tracer_list,'ndet_fast','btm_reservoir',0.0)
-	if (cobalt%id_fndet_fast_btm .gt. 0)           &
-	used = g_send_data(cobalt%id_fndet_fast_btm,cobalt%fndet_fast_btm,          &
-	model_time, rmask = grid_tmask(:,:,1),&
-	is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
+    if (cobalt%do_fastsinking) then
+      call g_tracer_get_values(tracer_list,'ndet_fast','btm_reservoir',cobalt%fndet_fast_btm,isd,jsd)
+      cobalt%fndet_fast_btm = cobalt%fndet_fast_btm/dt
+      call g_tracer_get_pointer(tracer_list,'ndet_fast_btf','field',temp_field)
+      temp_field(:,:,1) = cobalt%fndet_fast_btm(:,:)
+      call g_tracer_set_values(tracer_list,'ndet_fast','btm_reservoir',0.0)
+      if (cobalt%id_fndet_fast_btm .gt. 0)           &
+      used = g_send_data(cobalt%id_fndet_fast_btm,cobalt%fndet_fast_btm,          &
+      model_time, rmask = grid_tmask(:,:,1),&
+      is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
+    endif
 
     call g_tracer_get_values(tracer_list,'pdet','btm_reservoir',cobalt%fpdet_btm,isd,jsd)
     cobalt%fpdet_btm = cobalt%fpdet_btm/dt
@@ -2748,15 +2764,17 @@ contains
     model_time, rmask = grid_tmask(:,:,1),&
     is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
 
-	call g_tracer_get_values(tracer_list,'pdet_fast','btm_reservoir',cobalt%fpdet_fast_btm,isd,jsd)
-	cobalt%fpdet_fast_btm = cobalt%fpdet_fast_btm/dt
-	call g_tracer_get_pointer(tracer_list,'pdet_fast_btf','field',temp_field)
-	temp_field(:,:,1) = cobalt%fpdet_fast_btm(:,:)
-	call g_tracer_set_values(tracer_list,'pdet_fast','btm_reservoir',0.0)
-	if (cobalt%id_fpdet_fast_btm .gt. 0)           &
-	used = g_send_data(cobalt%id_fpdet_fast_btm,cobalt%fpdet_fast_btm,          &
-	model_time, rmask = grid_tmask(:,:,1),&
-	is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
+    if (cobalt%do_fastsinking) then
+      call g_tracer_get_values(tracer_list,'pdet_fast','btm_reservoir',cobalt%fpdet_fast_btm,isd,jsd)
+      cobalt%fpdet_fast_btm = cobalt%fpdet_fast_btm/dt
+      call g_tracer_get_pointer(tracer_list,'pdet_fast_btf','field',temp_field)
+      temp_field(:,:,1) = cobalt%fpdet_fast_btm(:,:)
+      call g_tracer_set_values(tracer_list,'pdet_fast','btm_reservoir',0.0)
+      if (cobalt%id_fpdet_fast_btm .gt. 0)           &
+      used = g_send_data(cobalt%id_fpdet_fast_btm,cobalt%fpdet_fast_btm,          &
+      model_time, rmask = grid_tmask(:,:,1),&
+      is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
+    endif
 
     call g_tracer_get_values(tracer_list,'sidet','btm_reservoir',cobalt%fsidet_btm,isd,jsd)
     cobalt%fsidet_btm = cobalt%fsidet_btm/dt
@@ -2799,8 +2817,10 @@ contains
 
     call g_tracer_get_values(tracer_list,'nsm','btm_reservoir',phyto(SMP)%fn_btm,isd,jsd)
     phyto(SMP)%fn_btm = phyto(SMP)%fn_btm/dt
-    call g_tracer_get_pointer(tracer_list,'nsm_btf','field',temp_field)
-    temp_field(:,:,1) = phyto(SMP)%fn_btm(:,:)
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_get_pointer(tracer_list,'nsm_btf','field',temp_field)
+      temp_field(:,:,1) = phyto(SMP)%fn_btm(:,:)
+    endif
     call g_tracer_set_values(tracer_list,'nsm','btm_reservoir',0.0)
     used = g_send_data(phyto(SMP)%id_fn_btm,phyto(SMP)%fn_btm, &
     model_time, rmask = grid_tmask(:,:,1),&
@@ -2840,8 +2860,10 @@ contains
 
     call g_tracer_get_values(tracer_list,'fesm','btm_reservoir',phyto(SMP)%ffe_btm,isd,jsd)
     phyto(SMP)%ffe_btm = phyto(SMP)%ffe_btm/dt
-    call g_tracer_get_pointer(tracer_list,'fesm_btf','field',temp_field)
-    temp_field(:,:,1) = phyto(SMP)%ffe_btm(:,:)
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_get_pointer(tracer_list,'fesm_btf','field',temp_field)
+      temp_field(:,:,1) = phyto(SMP)%ffe_btm(:,:)
+    endif
     call g_tracer_set_values(tracer_list,'fesm','btm_reservoir',0.0)
     used = g_send_data(phyto(SMP)%id_ffe_btm,phyto(SMP)%ffe_btm, &
     model_time, rmask = grid_tmask(:,:,1),&
@@ -2878,8 +2900,10 @@ contains
 
     call g_tracer_get_values(tracer_list,'psm','btm_reservoir',phyto(SMP)%fp_btm,isd,jsd)
     phyto(SMP)%fp_btm = phyto(SMP)%fp_btm/dt
-    call g_tracer_get_pointer(tracer_list,'psm_btf','field',temp_field)
-    temp_field(:,:,1) = phyto(SMP)%fp_btm(:,:)
+    if (phyto(SMP)%sink_max > 0.0) then
+      call g_tracer_get_pointer(tracer_list,'psm_btf','field',temp_field)
+      temp_field(:,:,1) = phyto(SMP)%fp_btm(:,:)
+    endif
     call g_tracer_set_values(tracer_list,'psm','btm_reservoir',0.0)
     used = g_send_data(phyto(SMP)%id_fp_btm,phyto(SMP)%fp_btm, &
     model_time, rmask = grid_tmask(:,:,1),&
@@ -2907,25 +2931,30 @@ contains
 
     ! Re-calculate aggregated flux diagnostics here
     call g_tracer_get_values(tracer_list,'ndet_btf','field',cobalt%f_ndet_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'ndet_fast_btf','field',cobalt%f_ndet_fast_btf,isd,jsd)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_values(tracer_list,'ndet_fast_btf','field',cobalt%f_ndet_fast_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pdet_btf','field',cobalt%f_pdet_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'pdet_fast_btf','field',cobalt%f_pdet_fast_btf,isd,jsd)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_values(tracer_list,'pdet_fast_btf','field',cobalt%f_pdet_fast_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'sidet_btf','field',cobalt%f_sidet_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'ndi_btf','field',cobalt%f_ndi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nlg_btf','field',cobalt%f_nlg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nmd_btf','field',cobalt%f_nmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pdi_btf','field',cobalt%f_pdi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'plg_btf','field',cobalt%f_plg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pmd_btf','field',cobalt%f_pmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'silg_btf','field',cobalt%f_silg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'simd_btf','field',cobalt%f_simd_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedet_btf','field',cobalt%f_fedet_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedi_btf','field',cobalt%f_fedi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'felg_btf','field',cobalt%f_felg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'femd_btf','field',cobalt%f_femd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
 
     do j = jsc, jec; do i = isc, iec  !{
        if (grid_kmt(i,j) .gt. 0) then !{
@@ -3191,12 +3220,14 @@ contains
     call g_tracer_get_values(tracer_list,'lith'   ,'field',cobalt%f_lith     ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'lithdet','field',cobalt%f_lithdet  ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'ndet'   ,'field',cobalt%f_ndet     ,isd,jsd,positive=.true.)
-    call g_tracer_get_values(tracer_list,'ndet_fast','field',cobalt%f_ndet_fast ,isd,jsd,positive=.true.)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_values(tracer_list,'ndet_fast','field',cobalt%f_ndet_fast ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'nh4'    ,'field',cobalt%f_nh4      ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'no3'    ,'field',cobalt%f_no3      ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'o2'     ,'field',cobalt%f_o2       ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'pdet'   ,'field',cobalt%f_pdet     ,isd,jsd,positive=.true.)
-    call g_tracer_get_values(tracer_list,'pdet_fast','field',cobalt%f_pdet_fast ,isd,jsd,positive=.true.)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_values(tracer_list,'pdet_fast','field',cobalt%f_pdet_fast ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'po4'    ,'field',cobalt%f_po4      ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'srdon'   ,'field',cobalt%f_srdon   ,isd,jsd,positive=.true.)
     call g_tracer_get_values(tracer_list,'srdop'   ,'field',cobalt%f_srdop   ,isd,jsd,positive=.true.)
@@ -3248,23 +3279,28 @@ contains
     call g_tracer_get_values(tracer_list,'cadet_calc_btf','field',cobalt%f_cadet_calc_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'lithdet_btf','field',cobalt%f_lithdet_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'ndet_btf','field',cobalt%f_ndet_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'ndet_fast_btf','field',cobalt%f_ndet_fast_btf,isd,jsd)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_values(tracer_list,'ndet_fast_btf','field',cobalt%f_ndet_fast_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pdet_btf','field',cobalt%f_pdet_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'pdet_fast_btf','field',cobalt%f_pdet_fast_btf,isd,jsd)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_values(tracer_list,'pdet_fast_btf','field',cobalt%f_pdet_fast_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'sidet_btf','field',cobalt%f_sidet_btf,isd,jsd)
     ! add phytoplankton because they now sink
     call g_tracer_get_values(tracer_list,'ndi_btf','field',cobalt%f_ndi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nlg_btf','field',cobalt%f_nlg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'nmd_btf','field',cobalt%f_nmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'nsm_btf','field',cobalt%f_nsm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedi_btf','field',cobalt%f_fedi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'felg_btf','field',cobalt%f_felg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'femd_btf','field',cobalt%f_femd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'fesm_btf','field',cobalt%f_fesm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pdi_btf','field',cobalt%f_pdi_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'plg_btf','field',cobalt%f_plg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'pmd_btf','field',cobalt%f_pmd_btf,isd,jsd)
-    call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
+    if (phyto(SMP)%sink_max > 0.0) &
+      call g_tracer_get_values(tracer_list,'psm_btf','field',cobalt%f_psm_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'silg_btf','field',cobalt%f_silg_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'simd_btf','field',cobalt%f_simd_btf,isd,jsd)
     call g_tracer_get_values(tracer_list,'fedet_btf','field',cobalt%f_fedet_btf,isd,jsd)
@@ -5283,7 +5319,8 @@ contains
     call g_tracer_get_pointer(tracer_list,'lithdet','field',cobalt%p_lithdet)
     call g_tracer_get_pointer(tracer_list,'nbact'  ,'field',cobalt%p_nbact  )
     call g_tracer_get_pointer(tracer_list,'ndet'   ,'field',cobalt%p_ndet   )
-    call g_tracer_get_pointer(tracer_list,'ndet_fast','field',cobalt%p_ndet_fast)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_pointer(tracer_list,'ndet_fast','field',cobalt%p_ndet_fast)
     call g_tracer_get_pointer(tracer_list,'ndi'    ,'field',cobalt%p_ndi    )
     call g_tracer_get_pointer(tracer_list,'nlg'    ,'field',cobalt%p_nlg    )
     call g_tracer_get_pointer(tracer_list,'nmd'    ,'field',cobalt%p_nmd    )
@@ -5296,7 +5333,8 @@ contains
     call g_tracer_get_pointer(tracer_list,'pmd'    ,'field',cobalt%p_pmd    )
     call g_tracer_get_pointer(tracer_list,'psm'    ,'field',cobalt%p_psm    )
     call g_tracer_get_pointer(tracer_list,'pdet'   ,'field',cobalt%p_pdet   )
-    call g_tracer_get_pointer(tracer_list,'pdet_fast','field',cobalt%p_pdet_fast)
+    if (cobalt%do_fastsinking) &
+      call g_tracer_get_pointer(tracer_list,'pdet_fast','field',cobalt%p_pdet_fast)
     call g_tracer_get_pointer(tracer_list,'po4'    ,'field',cobalt%p_po4    )
     call g_tracer_get_pointer(tracer_list,'srdon'   ,'field',cobalt%p_srdon   )
     call g_tracer_get_pointer(tracer_list,'srdop'   ,'field',cobalt%p_srdop   )
@@ -7295,6 +7333,12 @@ contains
     allocate(cobalt%f_o2(isd:ied, jsd:jed, 1:nk))         ; cobalt%f_o2=0.0
     allocate(cobalt%f_pdet(isd:ied, jsd:jed, 1:nk))       ; cobalt%f_pdet=0.0
     allocate(cobalt%f_pdet_fast(isd:ied, jsd:jed, 1:nk))  ; cobalt%f_pdet_fast=0.0
+    ! Without fast-sinking detritus the ndet_fast and pdet_fast tracers are not registered, so point
+    ! p_ndet_fast and p_pdet_fast at zero-filled arrays so that expressions using them are unchanged.
+    if (.not. cobalt%do_fastsinking) then
+      allocate(cobalt%p_ndet_fast(isd:ied, jsd:jed, 1:nk, 1:ntau)) ; cobalt%p_ndet_fast=0.0
+      allocate(cobalt%p_pdet_fast(isd:ied, jsd:jed, 1:nk, 1:ntau)) ; cobalt%p_pdet_fast=0.0
+    endif
     allocate(cobalt%f_po4(isd:ied, jsd:jed, 1:nk))        ; cobalt%f_po4=0.0
     allocate(cobalt%f_srdon(isd:ied, jsd:jed, 1:nk))      ; cobalt%f_srdon=0.0
     allocate(cobalt%f_srdop(isd:ied, jsd:jed, 1:nk))      ; cobalt%f_srdop=0.0
@@ -7895,6 +7939,10 @@ contains
     deallocate(cobalt%f_o2)
     deallocate(cobalt%f_pdet)
     deallocate(cobalt%f_pdet_fast)
+    if (.not. cobalt%do_fastsinking) then
+      deallocate(cobalt%p_ndet_fast)
+      deallocate(cobalt%p_pdet_fast)
+    endif
     deallocate(cobalt%f_po4)
     deallocate(cobalt%f_srdon)
     deallocate(cobalt%f_srdop)
