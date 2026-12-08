@@ -2439,6 +2439,10 @@ contains
     !
     !  add bottom flux for nsm_btf
     !
+    ! Only the small phytoplankton bottom fluxes are guarded, because sink_max_Sm is 0 by default. The
+    ! diazotrophs and the medium and large phytoplankton sink by default, so guards on their bottom fluxes
+    ! would not make most restart files smaller, but would add more fields that older versions cannot find
+    ! in restart files. If their sinking is turned off in the future, guard these fields in the same way.
     if (phyto(SMP)%sink_max > 0.0) then
       call g_tracer_add(tracer_list,package_name, &
            name       = 'nsm_btf',                &
