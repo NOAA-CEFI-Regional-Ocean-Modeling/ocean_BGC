@@ -200,6 +200,8 @@ module COBALT_send_diag
           ! Check in CMIP7 requests.  If so, confirm functionality
           used = g_send_data(cobalt%id_o2min, cobalt%o2min, &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
+          used = g_send_data(cobalt%id_o2min_cmip, cobalt%o2min * cobalt%Rho_0, &
+            model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
           used = g_send_data(cobalt%id_zo2min, cobalt%zo2min, &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc, ie_in=iec, je_in=jec)
           used = g_send_data(cobalt%id_zsatarag, cobalt%zsatarag, &
@@ -404,9 +406,6 @@ module COBALT_send_diag
             cobalt%p_simd(:,:,:,tau)*phyto(MDP)%vmove(:,:,:) + &
             cobalt%p_silg(:,:,:,tau)*phyto(LGP)%vmove(:,:,:))*cobalt%Rho_0*grid_tmask(:,:,:), &
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
-          used = g_send_data(cobalt%id_nphyto_tot, (cobalt%p_ndi(:,:,:,tau) +  &
-            cobalt%p_nlg(:,:,:,tau) + cobalt%p_nmd(:,:,:,tau) + cobalt%p_nsm(:,:,:,tau)), &
-            model_time, rmask = grid_tmask(:,:,:), is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
 
           ! sinking fluxes at the interfaces
           allocate( flux_i(isd:ied,jsd:jed,1:(nk+1)) )
@@ -463,8 +462,10 @@ module COBALT_send_diag
           used = g_send_data(cobalt%id_fptot_i, flux_i, model_time, rmask = grid_tmask, &
             is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk+1)
           flux_i(:,:,2:nk+1) = (cobalt%p_sidet(:,:,:,tau)*cobalt%wsink + &
-            cobalt%p_simd(:,:,:,tau)*phyto(SMP)%vmove(:,:,:) + cobalt%p_silg(:,:,:,tau)*phyto(MDP)%vmove(:,:,:))* &
+            cobalt%p_simd(:,:,:,tau)*phyto(MDP)%vmove(:,:,:) + cobalt%p_silg(:,:,:,tau)*phyto(LGP)%vmove(:,:,:))* &
             cobalt%Rho_0
+          used = g_send_data(cobalt%id_fsitot_i, flux_i, model_time, rmask = grid_tmask, &
+            is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk+1)
           deallocate(flux_i)
 
 
@@ -1618,10 +1619,6 @@ module COBALT_send_diag
             model_time, rmask = grid_tmask(:,:,:), is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_irr_aclm_inst, cobalt%irr_aclm_inst, &
             model_time, rmask = grid_tmask(:,:,:), is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
-          used = g_send_data(cobalt%id_irr_aclm, cobalt%f_irr_aclm, &
-            model_time, rmask = grid_tmask(:,:,:), is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
-          used = g_send_data(cobalt%id_irr_aclm_z, cobalt%f_irr_aclm_z, &
-            model_time, rmask = grid_tmask(:,:,:), is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_total_filter_feeding,cobalt%total_filter_feeding, &
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           !
@@ -1954,8 +1951,6 @@ module COBALT_send_diag
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_jndeth, cobalt%jndeth, &
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
-          used = g_send_data(cobalt%id_jndet_fast, cobalt%jndet_fast, &
-            model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_jnh4_plus_btm, cobalt%jnh4_plus_btm, &
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_jo2_plus_btm, cobalt%jo2_plus_btm, &
@@ -1974,9 +1969,6 @@ module COBALT_send_diag
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_pnitrate,  (phyto(DIAZ)%juptake_no3 +  phyto(LGP)%juptake_no3 + &
             phyto(MDP)%juptake_no3 + phyto(SMP)%juptake_no3) * cobalt%Rho_0 * cobalt%c_2_n, &
-            model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
-          used = g_send_data(cobalt%id_pphosphate,  (phyto(DIAZ)%juptake_po4 +  phyto(LGP)%juptake_po4 + &
-            phyto(MDP)%juptake_po4 + phyto(SMP)%juptake_po4) *  cobalt%Rho_0 * cobalt%c_2_n, &
             model_time, rmask = grid_tmask, is_in=isc, js_in=jsc, ks_in=1,ie_in=iec, je_in=jec, ke_in=nk)
           used = g_send_data(cobalt%id_pbfe,  (phyto(DIAZ)%juptake_fe +  phyto(LGP)%juptake_fe + &
             phyto(MDP)%juptake_fe + phyto(SMP)%juptake_fe) * cobalt%Rho_0, &
