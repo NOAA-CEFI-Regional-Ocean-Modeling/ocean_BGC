@@ -726,7 +726,7 @@ module COBALT_reg_diag
          init_time, "Large phyto silica loss to higher predators", "mol Si kg-1 s-1", &
          missing_value = missing_value1)
 
-    phyto(MDP)%id_jhploss_sio2 = register_diag_field(package_name, "jploss_sio2_Md", axes(1:3), &
+    phyto(MDP)%id_jhploss_sio2 = register_diag_field(package_name, "jhploss_sio2_Md", axes(1:3), &
          init_time, "Medium phyto silica loss to higher predators", "mol Si kg-1 s-1", &
          missing_value = missing_value1)
 
@@ -1363,18 +1363,6 @@ module COBALT_reg_diag
     cobalt%id_jprod_nh4_plus_btm = register_diag_field(package_name, "jprod_nh4_plus_btm", &
          axes(1:3), &
          init_time, "NH4 production plus bottom fluxes", "mol NH4 kg-1 s-1", &
-         missing_value = missing_value1)
-
-    !
-    ! loss diagnostics: detrital loss terms
-    !
-
-    cobalt%id_det_jzloss_n = register_diag_field(package_name, "det_jzloss_n", axes(1:3), &
-         init_time, "nitrogen detritus loss to zooplankton", "mol N kg-1 s-1", &
-         missing_value = missing_value1)
-
-    cobalt%id_det_jhploss_n = register_diag_field(package_name, "det_jhploss_n", axes(1:3), &
-         init_time, "nitrogen detritus loss to higher predators", "mol N kg-1 s-1", &
          missing_value = missing_value1)
 
     !
@@ -4319,9 +4307,9 @@ module COBALT_reg_diag
          cmor_standard_name="minus_tendency_of_ocean_mole_content_of_iron_due_to_sedimentation", &
          cmor_long_name="Iron Loss to Sediments")
 
-    cobalt%id_o2min = register_diag_field(package_name, "o2min_raw", axes(1:2), &
+    cobalt%id_o2min_cmip = register_diag_field(package_name, "o2min_raw", axes(1:2), &
          init_time, "Oxygen Minimum Concentration", "mol m-3", missing_value = missing_value1, &
-         cmor_field_name="o2min", cmor_units="mol m-3", &
+         cmor_field_name="o2min_cmip", cmor_units="mol m-3", &
          cmor_standard_name="mole_concentration_of_dissolved_molecular_oxygen_in_sea_water_at_shallowest_local_minimum_in_vertical_profile", &
          cmor_long_name="Oxygen Minimum Concentration")
 

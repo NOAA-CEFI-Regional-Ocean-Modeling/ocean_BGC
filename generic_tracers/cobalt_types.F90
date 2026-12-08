@@ -1053,8 +1053,6 @@ module cobalt_types
           id_dep_dry_lith  = -1,       &
           id_omega_arag    = -1,       &
           id_omega_calc    = -1,       &
-          id_irr_aclm      = -1,       &
-          id_irr_aclm_z    = -1,       &
           id_jfed          = -1,       &
           id_jprod_ndet    = -1,       &
           id_jprod_ndet_fast = -1,       &
@@ -1122,7 +1120,6 @@ module cobalt_types
           id_jsio4h        = -1,       &
           id_jndet         = -1,       &
           id_jndeth        = -1,       &
-          id_jndet_fast    = -1,       &
           id_jnh4_plus_btm = -1,       &
           id_jno3denit_wc  = -1,       &
           id_juptake_no3amx = -1,      &
@@ -1389,6 +1386,7 @@ module cobalt_types
           id_phnat          = -1, &
           id_phabio         = -1, &
           id_o2_cmip        = -1, &
+          id_o2min_cmip     = -1, &
           id_o2sat          = -1, &
           id_no3_cmip       = -1, &
           id_pka_nh3        = -1, &
@@ -1417,7 +1415,6 @@ module cobalt_types
           id_co3satarag     = -1, &
           id_pp             = -1, &
           id_pnitrate       = -1, &
-          id_pphosphate     = -1, &
           id_pbfe           = -1, &
           id_pbsi           = -1, &
           id_parag          = -1, &
