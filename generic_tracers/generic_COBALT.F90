@@ -1017,6 +1017,11 @@ contains
                    "medium phytoplankton max sink rate (non-aggregated)", units="m day-1", default=1.0, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "sink_max_Sm", phyto(SMP)%sink_max, &
                    "small phytoplankton max sink rate (non-aggregated)", units="m day-1", default=0.0, scale=I_sperd)
+    ! The vertical movement in g_tracer_vertdiff_G only moves tracers down, and the small phytoplankton
+    ! bottom fluxes are only saved in restart files if sink_max_Sm > 0, so negative values are not allowed.
+    if (min(phyto(DIAZ)%sink_max, phyto(LGP)%sink_max, phyto(MDP)%sink_max, phyto(SMP)%sink_max) < 0.0) &
+      call mpp_error(FATAL, "generic_COBALT: sink_max_Di, sink_max_Lg, sink_max_Md and sink_max_Sm "// &
+                            "must not be negative, because phytoplankton can only sink, not rise.")
     !
     !-----------------------------------------------------------------------
     ! Zooplankton grazing and growth parameters
