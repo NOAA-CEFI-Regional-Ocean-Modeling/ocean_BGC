@@ -1,92 +1,95 @@
 module generic_COBALT
-   !! author: Charles Stock
-   !! This module contains the generic version of the version 3 of the Carbon Ocean
-   !! Biogeochemistry and Lower Trophics model (COBALTv3.0)
-   !!  COBALT simulates plankton food webs and the cycling of carbon, nitrogen,
-   !! phosphorus, iron, silica, calcium carbonate, and lithogenic material in ocean
-   !! and coastal environments.  COBALT's construction attempts to balance the need
-   !! for sufficient complexity to resolve prominent global and regional patterns
-   !! in these processes, while being mindful of computational efficiency and
-   !! the desire to rely on dynamics which are well supported by empirical studies.
-   !! In some cases, this means forgoing less understood interactions of uncertain
-   !! quantitative importance to establish a robustly supported baseline simulation
-   !! until constraints improve.  The COBALT code releases reflect this approach:
-   !!
-   !! COBALTv1 [@stock2014] augmented the plankton foodweb dynamics of
-   !! GFDL's prior biogeochemical model (TOPAZ) [@dunne2013] by adding 3
-   !! zooplankton groups, free living bacteria, and expanding the resolution of
-   !! dissolved organic material to include labile, semi-labile and semi-refractory
-   !! forms.  This produced quantitatively credible estimates of energy flows through
-   !! plankton foodwebs.
-   !!
-   !! COBALTv2 served as the ocean biogeochemical component of GFDL's CMIP6 earth
-   !! system model [@stock2020].  The structure of COBALTv2 was largely
-   !! analogous to COBALTv1, but notable adjustments included: 1) the addition of
-   !! temperature and O2-dependent particle remineralization following Laufkötter
-   !! et al. [-@laufkotter2017]; 2) retuning of ammonia dynamics and the addition air-sea ammonia
-   !! exchanges [@paulot2020]; 3) adjustments to iron sources and
-   !! scavenging; and 4) movement of the default carbon chemistry to MOCSY.
-   !!
-   !! COBALTv3 [@stock2025] was developed to enhance the robustness of COBALT
-   !! across open ocean and coastal regions.  It now divides the phytoplankton community
-   !! into 3 rather than 2 size classes to better resolve phytoplankton communities from
-   !! oligotrophic gyres to highly productive coastal regions [@vanoostende2018].
-   !! Thus, COBALTv3 includes small, medium, and large phytoplankton, and a large diazotroph.
-   !! The flexibility of plankton foodweb links has been increased and relevant parameters
-   !! recalibrated to better reflect observed constraints.  Dynamic P:N stoichiometry has
-   !! been added using a truncated variant of the Galbraith and Martiny [-@galbraith2015] scheme
-   !! to allow COBALT to better integrate riverine inputs with highly perturbed stoichiometry
-   !! [@ross2023].  Photoacclimation and photoadaptation dynamics have been enhanced
-   !! to better represent observed chlorophyll patterns [@stock2025].
-   !! Direct phytoplankton sinking has been added and phytoplankton loss terms generalized.
-   !! Temperature dependence has been added to the decay of dissolved organic material to
-   !! improve seasonal dynamics.
-   !!
-   !! COBALTv3 now includes 42 prognostic state variables:
-   !!
-   !! - alk: alkalinity
-   !! - cadet_arag: calcium carbonate detritus (aragonite)
-   !! - cadet_calc: calcium carbonate detritus (calcite)
-   !! - dic: dissolved inorganic carbon
-   !! - fed: dissolved iron
-   !! - fedi: diazotroph iron
-   !! - felg: large phytoplankton iron
-   !! - femd: medium phytoplankton iron
-   !! - fesm: small phytoplankton iron
-   !! - fedet: iron detritus
-   !! - ldon: labile dissolved organic nitrogen
-   !! - ldop: labile dissolved organic phosphorous
-   !! - lith: lithogenic aluminosilicate particles
-   !! - lithdet: lithogenic detritus
-   !! - nbact: bacteria
-   !! - ndet: nitrogen detritus
-   !! - ndet_fast: fast-sinking nitrogen detritus
-   !! - ndi: diazotroph nitrogen
-   !! - nlg: large, coastal or chain-forming, phytoplankton nitrogen
-   !! - nmd: medium phytoplankton nitrogen
-   !! - nsm: high-light adapted small phytoplankton nitrogen
-   !! - nh4: ammonia
-   !! - no3: nitrate
-   !! - o2: oxygen
-   !! - pdet: phosphorous detritus
-   !! - pdet_fast: fast-sinking phosphorous detritus
-   !! - pdi: diazotroph phosphorus
-   !! - plg: large phytoplankton phosphorus
-   !! - pmd: medium phytoplankton phosphorus
-   !! - psm: small phytoplankton phosphorus
-   !! - po4: phosphate
-   !! - srdon: semi-refractory dissolved organic nitrogen
-   !! - srdop: semi-refractory dissolved organic phosphorous
-   !! - sldon: semi-labile dissolved organic nitrogen
-   !! - sldop: semi-labile dissolved organic phosphorous
-   !! - sidet: silica detritus
-   !! - silg: large phytoplankton silica
-   !! - simd: medium phytoplankton silica
-   !! - sio4: silicate
-   !! - nsmz: small zooplankton nitrogen
-   !! - nmdz: medium zooplankton nitrogen
-   !! - nlgz: large zooplankton nitrogen
-   !!
+  !! display: public
+  !!     protected
+  !!     private
+  !! author: Charles Stock
+  !! This module contains the generic version of the version 3 of the Carbon Ocean
+  !! Biogeochemistry and Lower Trophics model (COBALTv3.0)
+  !!  COBALT simulates plankton food webs and the cycling of carbon, nitrogen,
+  !! phosphorus, iron, silica, calcium carbonate, and lithogenic material in ocean
+  !! and coastal environments.  COBALT's construction attempts to balance the need
+  !! for sufficient complexity to resolve prominent global and regional patterns
+  !! in these processes, while being mindful of computational efficiency and
+  !! the desire to rely on dynamics which are well supported by empirical studies.
+  !! In some cases, this means forgoing less understood interactions of uncertain
+  !! quantitative importance to establish a robustly supported baseline simulation
+  !! until constraints improve.  The COBALT code releases reflect this approach:
+  !!
+  !! COBALTv1 [@stock2014] augmented the plankton foodweb dynamics of
+  !! GFDL's prior biogeochemical model (TOPAZ) [@dunne2013] by adding 3
+  !! zooplankton groups, free living bacteria, and expanding the resolution of
+  !! dissolved organic material to include labile, semi-labile and semi-refractory
+  !! forms.  This produced quantitatively credible estimates of energy flows through
+  !! plankton foodwebs.
+  !!
+  !! COBALTv2 served as the ocean biogeochemical component of GFDL's CMIP6 earth
+  !! system model [@stock2020].  The structure of COBALTv2 was largely
+  !! analogous to COBALTv1, but notable adjustments included: 1) the addition of
+  !! temperature and O2-dependent particle remineralization following Laufkötter
+  !! et al. [-@laufkotter2017]; 2) retuning of ammonia dynamics and the addition air-sea ammonia
+  !! exchanges [@paulot2020]; 3) adjustments to iron sources and
+  !! scavenging; and 4) movement of the default carbon chemistry to MOCSY.
+  !!
+  !! COBALTv3 [@stock2025] was developed to enhance the robustness of COBALT
+  !! across open ocean and coastal regions.  It now divides the phytoplankton community
+  !! into 3 rather than 2 size classes to better resolve phytoplankton communities from
+  !! oligotrophic gyres to highly productive coastal regions [@vanoostende2018].
+  !! Thus, COBALTv3 includes small, medium, and large phytoplankton, and a large diazotroph.
+  !! The flexibility of plankton foodweb links has been increased and relevant parameters
+  !! recalibrated to better reflect observed constraints.  Dynamic P:N stoichiometry has
+  !! been added using a truncated variant of the Galbraith and Martiny [-@galbraith2015] scheme
+  !! to allow COBALT to better integrate riverine inputs with highly perturbed stoichiometry
+  !! [@ross2023].  Photoacclimation and photoadaptation dynamics have been enhanced
+  !! to better represent observed chlorophyll patterns [@stock2025].
+  !! Direct phytoplankton sinking has been added and phytoplankton loss terms generalized.
+  !! Temperature dependence has been added to the decay of dissolved organic material to
+  !! improve seasonal dynamics.
+  !!
+  !! COBALTv3 now includes 42 prognostic state variables:
+  !!
+  !! - alk: alkalinity
+  !! - cadet_arag: calcium carbonate detritus (aragonite)
+  !! - cadet_calc: calcium carbonate detritus (calcite)
+  !! - dic: dissolved inorganic carbon
+  !! - fed: dissolved iron
+  !! - fedi: diazotroph iron
+  !! - felg: large phytoplankton iron
+  !! - femd: medium phytoplankton iron
+  !! - fesm: small phytoplankton iron
+  !! - fedet: iron detritus
+  !! - ldon: labile dissolved organic nitrogen
+  !! - ldop: labile dissolved organic phosphorous
+  !! - lith: lithogenic aluminosilicate particles
+  !! - lithdet: lithogenic detritus
+  !! - nbact: bacteria
+  !! - ndet: nitrogen detritus
+  !! - ndet_fast: fast-sinking nitrogen detritus
+  !! - ndi: diazotroph nitrogen
+  !! - nlg: large, coastal or chain-forming, phytoplankton nitrogen
+  !! - nmd: medium phytoplankton nitrogen
+  !! - nsm: high-light adapted small phytoplankton nitrogen
+  !! - nh4: ammonia
+  !! - no3: nitrate
+  !! - o2: oxygen
+  !! - pdet: phosphorous detritus
+  !! - pdet_fast: fast-sinking phosphorous detritus
+  !! - pdi: diazotroph phosphorus
+  !! - plg: large phytoplankton phosphorus
+  !! - pmd: medium phytoplankton phosphorus
+  !! - psm: small phytoplankton phosphorus
+  !! - po4: phosphate
+  !! - srdon: semi-refractory dissolved organic nitrogen
+  !! - srdop: semi-refractory dissolved organic phosphorous
+  !! - sldon: semi-labile dissolved organic nitrogen
+  !! - sldop: semi-labile dissolved organic phosphorous
+  !! - sidet: silica detritus
+  !! - silg: large phytoplankton silica
+  !! - simd: medium phytoplankton silica
+  !! - sio4: silicate
+  !! - nsmz: small zooplankton nitrogen
+  !! - nmdz: medium zooplankton nitrogen
+  !! - nlgz: large zooplankton nitrogen
+  !!
 
   use coupler_types_mod, only: coupler_2d_bc_type
   use field_manager_mod, only: fm_string_len
@@ -238,7 +241,7 @@ contains
    !! Initialize the generic COBALT module
    !! This subroutine:
    !!
-   !! - Adds all the COBALT Tracers to the list of generic tracers passed to it via utility subroutine g_tracer_add().
+   !! - Adds all the COBALT Tracers to the list of generic tracers passed to it via utility [[g_tracer_add]].
    !! - Adds all the parameters used by this module via utility subroutine [[g_tracer_add_param]].
    !! - Allocates all work arrays used in the module.
    !!
@@ -283,9 +286,9 @@ contains
   end subroutine generic_COBALT_init
 
   subroutine generic_COBALT_register_diag(diag_list)
-     !! Register diagnostic fields to be used in this module.
-     !! Note that the tracer fields are automatically registered in user_add_tracers.
-     !! The user adds only diagnostics for fields that are not a member of g_tracer_type
+    !! Register diagnostic fields to be used in this module.
+    !! Note that the tracer fields are automatically registered in [[user_add_tracers]].
+    !! The user adds only diagnostics for fields that are not a member of [[g_tracer_type]]
     type(g_diag_type), pointer :: diag_list
     integer        :: isc,iec,jsc,jec,isd,ied,jsd,jed,nk,ntau, axes(3), axesTi(3)
     type(time_type):: init_time
@@ -296,43 +299,35 @@ contains
 
 
   subroutine user_add_params(param_file)
-    !! This is an internal sub, not a public interface.
     !! Add all the parameters to be used in this module.
-
-    type(param_file_type), intent(in)   :: param_file  !! structure indicating parameter file to parse
-
-    !Specify all parameters used in this modules.
-    !===============================@===============================
-    !User adds one call for each parameter below!
-    !User also adds the definition of each parameter in generic_COBALT_params type
-    !==============================================================
-
-    !=============
-    !Block Starts: g_tracer_add_param
-    !=============
-    !Add the known experimental parameters used for calculations
-    !in this module.
-    !All the g_tracer_add_param calls must happen between
-    !g_tracer_start_param_list and g_tracer_end_param_list  calls.
-    !This implementation enables runtime overwrite via COBALT_input or COBALT_override.
+    !! This implementation enables runtime overwrite via COBALT_input or COBALT_override.
+    !!@note
+    !! This is an internal subroutine, not a public interface.
+    !! However, it reads a number of important parameters from the COBALT parameter file,
+    !! some of which are documented in detail below.
+    !!@endnote
+    !!
+    type(param_file_type), intent(in)   :: param_file  !! Structure indicating parameter file to parse
 
     call g_tracer_start_param_list(package_name)
     call get_param(param_file, "generic_COBALT", "init", cobalt%init, "init", default=.false.)
-
     call get_param(param_file, "generic_COBALT", "htotal_in", cobalt%htotal_in, "htotal_in", units="", default=1.0e-08)
-    !
-    ! Sinking velocity of detritus: a value of 20 m d-1 is consistent with a characteristic sinking
-    ! velocity of 100 m d-1 of marine aggregates and a disaggregation rate constant
-    ! of 5 d-1 in the surface ocean (Clegg and Whitfield, 1992; Dunne, 1999).  Alternatively, 100 m d-1
-    ! is more in line with the deep water synthesis of Berelson (2002; Particle settling rates increase
-    ! with depth in the ocean, DSR-II, 49, 237-252).
-    ! Fast-sinking detritus is disabled by default. A sinking speed of 1000 m d-1 is consistent with the observed
-    ! sinking speeds of fish fecal pellets (Saba and Steinberg 2012, Saba et al. 2021).
-    !
+
+    !!### wsink
+    !! Sinking velocity of detritus: a value of 20 m d-1 is consistent with a characteristic sinking
+    !! velocity of 100 m d-1 of marine aggregates and a disaggregation rate constant
+    !! of 5 d-1 in the surface ocean (Clegg and Whitfield, 1992; Dunne, 1999).  Alternatively, 100 m d-1
+    !! is more in line with the deep water synthesis of Berelson (2002; Particle settling rates increase
+    !! with depth in the ocean, DSR-II, 49, 237-252).
+    !! Fast-sinking detritus is disabled by default. A sinking speed of 1000 m d-1 is consistent with the observed
+    !! sinking speeds of fish fecal pellets (Saba and Steinberg 2012, Saba et al. 2021).
+    !!
     call get_param(param_file, "generic_COBALT", "wsink",  cobalt%wsink, "wsink", units="m day-1", &
                    default= 100.0, scale = I_sperd ) ! s-1
 
-    ! Flag to enable fast-sinking detritus
+    !!### do_fastsinking
+    !! Setting `do_fastsinking` to `.true.` enables fast-sinking detritus.
+    !!
     call get_param(param_file, "generic_COBALT", "do_fastsinking", cobalt%do_fastsinking, &
             "logical flag to enable fast-sinking N and P detritus from higher predators", default=.false.)
 
@@ -346,18 +341,18 @@ contains
     call get_param(param_file, "generic_COBALT", "IC_file"            , cobalt%IC_file            ,  &
             "IC_file"           , default="")
 
-    ! Flag to recalculate the carbon system parameters after vertdiff to ensure consistency with prognostic tracers
+    !!### recalculate_carbon
+    !! Recalculate the carbon system parameters after vertdiff to ensure consistency with prognostic tracers.
+    !!
     call get_param(param_file, "generic_COBALT", "recalculate_carbon", cobalt%recalculate_carbon, "recalculate_carbon", &
                    default=.true.)
 
     call get_param(param_file, "generic_COBALT", "RHO_0", cobalt%Rho_0, "reference density", &
                    units="kg m-3", default=1035.0)
-    !------------------------------------------------------------------------------------------------------------------
-    ! Coefficients for O2 saturation based on Garcia and Gordon, 1992.  Oxygen solubility in seawater: Better fitting
-    ! equations.  Limnol. Oceanogr., 37(6), pp. 1307-1312.
-    ! https://aslopubs.onlinelibrary.wiley.com/doi/epdf/10.4319/lo.1992.37.6.1307
-    ! Coefficients fit the Benson and Krause data in Table 1 were used.
-    !------------------------------------------------------------------------------------------------------------------
+    !!### Coefficients for O2 saturation
+    !! Based on Garcia and Gordon [-@garcia1992].
+    !! Coefficients fit to the Benson and Krause data in Table 1 were used.
+    !!
     call get_param(param_file, "generic_COBALT", "a_0", cobalt%a_0, "O2 sat. regression coefficient", &
                    units="ml L-1", default=2.00907)
     call get_param(param_file, "generic_COBALT", "a_1", cobalt%a_1, "O2 sat. regression coefficient", &
@@ -380,16 +375,17 @@ contains
                    units="ml L-1 (ppt salt)-1", default= -8.17083e-03)
     call get_param(param_file, "generic_COBALT", "c_0", cobalt%c_0, "O2 sat. regression coefficient", &
                    units="ml L-1 (ppt salt)-2", default= -4.88682e-07)
-    !------------------------------------------------------------------------------------------------------------------
-    !     Schmidt number coefficients for calculating air-sea exchanges
-    !------------------------------------------------------------------------------------------------------------------
+
+    !!### Schmidt number coefficients for calculating air-sea exchanges
+    !! The coefficients used depend on the value of `as_param_cobalt` set in the namelist `generic_COBALT_nml`.
     if (trim(as_param_cobalt) == "W92") then
-        !  Compute the Schmidt number of CO2 in seawater using a modified version of the coefficients presented by
-        !  Wanninkhof, 1992a Relationship between wind speed and gas exchanges over the ocean. J. Geophys. Res. Oceans,
-        !  97, pp. 7373-7382. https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1029/92JC00188.  Modifications were
-        !  made to ensure the robustness of the Schmidt number relationship from -2-40 deg. C and were communicated to
-        !  by Wanninkhof to John Dunne via e-mail on April 20, 2007.  Note that these are technically for seawater at
-        ! 35 ppt.  ISSUE: Should we change this option to W92_extended?
+    !!#### `as_param_cobalt == "W92"`
+    !!  The W92 option computes the Schmidt number of CO2 in seawater using a modified version
+    !! of the coefficients presented by Wanninkhof [-@wanninkhof1992].  Modifications were
+    !!  made to ensure the robustness of the Schmidt number relationship from -2-40 deg. C and were communicated
+    !!  by Wanninkhof to John Dunne via e-mail on April 20, 2007.  Note that these are technically for seawater at 35 ppt.
+    !!
+    ! ISSUE: Should we change this option to W92_extended?
         call get_param(param_file, "generic_COBALT", "a1_co2", cobalt%a1_co2, "CO2 Schmidt # regression coefficient", &
                        units="dimensionless", default= 2068.9)
         call get_param(param_file, "generic_COBALT", "a2_co2", cobalt%a2_co2, "CO2 Schmidt # regression coefficient", &
@@ -412,11 +408,12 @@ contains
         call get_param(param_file, "generic_COBALT", "a5_o2", cobalt%a5_o2, "O2 Schmidt # regression coefficient", &
                        units="deg. C-4", default= 0.0)       ! Not used for W92
     else if ((trim(as_param_cobalt) == "W14") .or. (trim(as_param_cobalt) == "gfdl_cmip6")) then
-        !  Compute the Schmidt number of CO2 in seawater using the formulation presented in Wanninkhof et al., 2014.
-        !  Relationship between wind speed and gas exchange over the ocean revisited.  Limnol. Oceanogr: Methods. 12,
-        !  pp. 361-362 https://aslopubs.onlinelibrary.wiley.com/doi/epdf/10.4319/lom.2014.12.351.  Note that these are
-        !  technically for seawater at 35 ppt.  Alternatives values for freshwater are available in W14 but would need
-        !  to be implemented
+    !!#### `as_param_cobalt == "W14"` or `"gfdl_cmip6"`
+    !! The other two options, W14 or gfdl_cmip6, compute the Schmidt number of CO2 in seawater
+    !! using the formulation presented in Wanninkhof [-@wanninkhof2014].
+    !! Note that these are technically for seawater at 35 ppt.  Alternative values for freshwater are available
+    !! in W14 but would need to be implemented.
+    !!
         call get_param(param_file, "generic_COBALT", "a1_co2", cobalt%a1_co2, "CO2 Schmidt # regression coefficient", &
                        units="dimensionless", default= 2116.8)
         call get_param(param_file, "generic_COBALT", "a2_co2", cobalt%a2_co2, "CO2 Schmidt # regression coefficient", &
@@ -441,61 +438,66 @@ contains
     else
         call mpp_error(FATAL,"generic_cobalt: unable to set Schmidt number coefficients for as_param "//trim(as_param_cobalt))
     endif
-    !-----------------------------------------------------------------------
-    ! Stoichiometry
-    !-----------------------------------------------------------------------
-    !
-    ! Values taken from OCMIP-II Biotic protocols after Anderson (1995) for an
-    ! organic material of C106H172O38N16(H3PO4) which gives an average oxidation state
-    ! for carbon of (3*16+2*38-172)/106 = -0.4528.  These calculations ignore H3PO4.
-    !
-    ! Nitrate Production:
-    !   16*H+ + 16*NO3- + 106*CO2 + 78*H2O <-> C106H172O38N16 + 150*O2
-    !   Effect is to increase alkalinity by 16 NO3 (1 mole) equivalents.
-    !
-    ! Ammonia Production (and reverse for remineralization):
-    !   16*NH4+ + 106*CO2 + 62*H2O <-> C106H172O38N16 + 118*O2 + 16*H+
-    !   Effect is to decrease (increase for remineralization) alkalinity by 16 NH4 equivalents.
-    !
-    ! Primary production via nitrogen fixation:
-    !   8*N2 + 106*CO2 + 86*H2O <-> C106H172O38N16 + 130*O2
-    !   No effect on alkalinity.
-    !
-    ! Nitrification:
-    !   NH4+ + 2*O2 <-> NO3- + H2O + 2*H+
-    !   Effect is to decrease alkalinity by 2 NH4 equivalents.
-    !
-    ! Denitrification:
-    !   C106H172O38N16 + 472/5*NO3- + 552/5*H+ <-> 106*CO2 + 16*NH4+ + 236/5*N2 + 546/5*H2O
-    !   Effect is to increase alkalinity by 552/472 = 1.169 NO3 equivalents.
-    !
-    ! Anammox:
-    !   5NH4+ + 3NO3- --> 4N2 + 9H2O + 2H+
-    !   Effect is to decrease alkalinity by 0.4 mole equivalents per mole of NH4 removed
-    !
-    ! Sulfate reduction/HS- oxidation in the sediment:
-    ! In the sediment, organic material that is not buried or remineralized via denitrification
-    ! is assumed to generate oxygen demand at the sediment-water interface through a combination
-    ! of direct aerobic remineralization in the sediment (see above) and sulfate reduction followed
-    ! by the oxidation of bisulfide (HS-) in the sediment:
-    !
-    !   C106H172O38N16 + 59*SO4-- + 75*H+ --> 106*CO2 + 16*NH4+ + 59*HS- + 62*H2O
-    !   59*HS- + 118O2 --> 59*SO4-- + 59*H+
-    !
-    ! Yielding an overall reaction identical to aerobic remineralization:
-    !   C106H172O38N16 + 16*H+ + 118*O2 -> 106*CO2 + 16*NH4+ + 62H2O
-    !
-    ! Adding 1 alkalinity equivalent per mole of N remineralized. Note that COBALT does
-    ! not calculate how much O2 demand is generated by the direct aerobic versus sulfate
-    ! reduction/HS- oxidation pathways, just the combined amount.
-    !
-    ! In the rare cases when there is no oxygen at the sediment-water interface, organic material is
-    ! assumed to go through the sulfate reduction step in the sediment but not bisulfide oxidation,
-    ! resulting in HS- release from the sediment. If the logical "do_fnso4red_sed" is set to true, the
-    ! latent O2 demand from the HS- release is included in the sediment oxygen sink.  This can result in
-    ! negative O2 concentrations, which should be interpreted as 0 moles O2 kg-1 plus additional O2 demand
-    ! as HS-.  The +1 alkalinity impact of the complete reaction set is also included.
-    !
+    !!### Stoichiometry
+    !!
+    !! Values taken from OCMIP-II Biotic protocols after Anderson [-@anderson1995] for an
+    !! organic material of C106H172O38N16(H3PO4) which gives an average oxidation state
+    !! for carbon of (3*16+2*38-172)/106 = -0.4528.  These calculations ignore H3PO4.
+    !!
+    !! **Nitrate Production:**
+    !! $$ 16\,\mathrm{H}^{+} + 16\,\mathrm{NO}_{3}^{-} + 106\,\mathrm{CO}_{2} + 78\,\mathrm{H}_{2}\mathrm{O}
+    !! \rightleftharpoons \mathrm{C}_{106}\mathrm{H}_{172}\mathrm{O}_{38}\mathrm{N}_{16} + 150\,\mathrm{O}_{2} $$
+    !!   Effect is to increase alkalinity by 16 NO3 (1 mole) equivalents.
+    !!
+    !! **Ammonia Production (and reverse for remineralization):**
+    !! $$ 16\,\mathrm{NH}_{4}^{+} + 106\,\mathrm{CO}_{2} + 62\,\mathrm{H}_{2}\mathrm{O}
+    !! \rightleftharpoons \mathrm{C}_{106}\mathrm{H}_{172}\mathrm{O}_{38}\mathrm{N}_{16} + 118\,\mathrm{O}_{2} + 16\,\mathrm{H}^{+} $$
+    !!   Effect is to decrease (increase for remineralization) alkalinity by 16 NH4 equivalents.
+    !!
+    !! **Primary production via nitrogen fixation:**
+    !! $$ 8\,\mathrm{N}_{2} + 106\,\mathrm{CO}_{2} + 86\,\mathrm{H}_{2}\mathrm{O}
+    !! \rightleftharpoons \mathrm{C}_{106}\mathrm{H}_{172}\mathrm{O}_{38}\mathrm{N}_{16} + 130\,\mathrm{O}_{2} $$
+    !!   No effect on alkalinity.
+    !!
+    !! **Nitrification:**
+    !! $$ \mathrm{NH}_{4}^{+} + 2\,\mathrm{O}_{2} \rightleftharpoons \mathrm{NO}_{3}^{-} + \mathrm{H}_{2}\mathrm{O} + 2\,\mathrm{H}^{+} $$
+    !!   Effect is to decrease alkalinity by 2 NH4 equivalents.
+    !!
+    !! **Denitrification:**
+    !! $$ \mathrm{C}_{106}\mathrm{H}_{172}\mathrm{O}_{38}\mathrm{N}_{16} + \frac{472}{5}\,\mathrm{NO}_{3}^{-} +
+    !! \frac{552}{5}\,\mathrm{H}^{+} \rightleftharpoons 106\,\mathrm{CO}_{2} + 16\,\mathrm{NH}_{4}^{+} +
+    !! \frac{236}{5}\,\mathrm{N}_{2} + \frac{546}{5}\,\mathrm{H}_{2}\mathrm{O} $$
+    !!   Effect is to increase alkalinity by 552/472 = 1.169 NO3 equivalents.
+    !!
+    !! **Anammox:**
+    !! $$ 5\,\mathrm{NH}_{4}^{+} + 3\,\mathrm{NO}_{3}^{-} \longrightarrow 4\,\mathrm{N}_{2} + 9\,\mathrm{H}_{2}\mathrm{O} + 2\,\mathrm{H}^{+} $$
+    !!   Effect is to decrease alkalinity by 0.4 mole equivalents per mole of NH4 removed
+    !!
+    !! **Sulfate reduction/HS- oxidation in the sediment:**
+    !! In the sediment, organic material that is not buried or remineralized via denitrification
+    !! is assumed to generate oxygen demand at the sediment-water interface through a combination
+    !! of direct aerobic remineralization in the sediment (see above) and sulfate reduction followed
+    !! by the oxidation of bisulfide (HS-) in the sediment:
+    !!
+    !! $$ \mathrm{C}_{106}\mathrm{H}_{172}\mathrm{O}_{38}\mathrm{N}_{16} + 59\,\mathrm{SO}_{4}^{2-} + 75\,\mathrm{H}^{+}
+    !! \longrightarrow 106\,\mathrm{CO}_{2} + 16\,\mathrm{NH}_{4}^{+} + 59\,\mathrm{HS}^{-} + 62\,\mathrm{H}_{2}\mathrm{O} $$
+    !! $$ 59\,\mathrm{HS}^{-} + 118\,\mathrm{O}_{2} \longrightarrow 59\,\mathrm{SO}_{4}^{2-} + 59\,\mathrm{H}^{+} $$
+    !!
+    !! Yielding an overall reaction identical to aerobic remineralization:
+    !! $$ \mathrm{C}_{106}\mathrm{H}_{172}\mathrm{O}_{38}\mathrm{N}_{16} + 16\,\mathrm{H}^{+} + 118\,\mathrm{O}_{2}
+    !! \longrightarrow 106\,\mathrm{CO}_{2} + 16\,\mathrm{NH}_{4}^{+} + 62\,\mathrm{H}_{2}\mathrm{O} $$
+    !!
+    !! Adding 1 alkalinity equivalent per mole of N remineralized. Note that COBALT does
+    !! not calculate how much O2 demand is generated by the direct aerobic versus sulfate
+    !! reduction/HS- oxidation pathways, just the combined amount.
+    !!
+    !! In the rare cases when there is no oxygen at the sediment-water interface, organic material is
+    !! assumed to go through the sulfate reduction step in the sediment but not bisulfide oxidation,
+    !! resulting in HS- release from the sediment. If the logical `do_fnso4red_sed` is set to true, the
+    !! latent O2 demand from the HS- release is included in the sediment oxygen sink.  This can result in
+    !! negative O2 concentrations, which should be interpreted as 0 moles O2 kg-1 plus additional O2 demand
+    !! as HS-.  The +1 alkalinity impact of the complete reaction set is also included.
+    !!
     call get_param(param_file, "generic_COBALT", "n_2_n_denit", cobalt%n_2_n_denit, &
                    "moles NO3 used per mole org. N remineralized via denitrification", &
                    units="mol N mol N-1",default= 472.0/(5.0*16.0))
@@ -605,27 +607,25 @@ contains
     call get_param(param_file, "generic_COBALT", "fe_2_n_upt_fac", cobalt%fe_2_n_upt_fac, &
                    "scaling factor for iron uptake relative to maximum photosynthesis", &
                    units="mol Fe (mol N)-1", default=60.0e-6)
-    !
-    !-----------------------------------------------------------------------
-    ! Phytoplankton light limitation/growth rate
-    !-----------------------------------------------------------------------
-    !
-    ! COBALT's photosynthesis calculation is based on Geider, MacIntyre and Kana (1997).  Light energy in this GMK97,
-    ! like many of those in biological oceanography, is measured in micromoles of photons - or "quanta" - per square
-    ! meter.  These units are retained in the input file to make it easier to relate model values to the literature,
-    ! but they must be converted to Joules per square meter to be integrated with the ocean model.  The conversion
-    ! from photons to joules varies with the light spectrum but Smith and Morel (1974) found that, for 2.77e18 quanta
-    ! sec-1 m-2 yielded 1 Joule sec-1 m-2 (i.e., a Watt). There are 6.02e17 quanta per micromol, so this corresponds to
-    ! 4.60 micromol quanta per Joule.
-    !
-    ! In the Geider formulation, the biomass-specific growth (sec-1) ~ alpha*theta*Irradiance. Comparing Geider's
-    ! calculation to COBALT's in MOM6 - which tracks irradiance in watts m-2, or Joules m-2 sec-1, confirms unit
-    ! consistency:
-    !
-    !  growth                alpha                   *    theta      *       Irradiance
-    !  sec-1 = g C (g Chl)-1 (micromol quanta m-2)-1 * g Chl (g C)-1 * micromol quanta m-2 sec-1     (Geider)
-    !  sec-1 =     g C (g Chl)-1 (Joule m-2)-1       * g Chl (g C)-1 *    Joules m-2 sec-1           (COBALT)
-    !
+    !!### Phytoplankton light limitation/growth rate
+    !! COBALT's photosynthesis calculation is based on Geider, MacIntyre and Kana [-@geider1997].  Light energy in this formulation,
+    !! like many of those in biological oceanography, is measured in micromoles of photons - or "quanta" - per square
+    !! meter.  These units are retained in the input file to make it easier to relate model values to the literature,
+    !! but they must be converted to Joules per square meter to be integrated with the ocean model.  The conversion
+    !! from photons to joules varies with the light spectrum but Morel and Smith [-@morel1974] found that, for 2.77e18 quanta
+    !! sec-1 m-2 yielded 1 Joule sec-1 m-2 (i.e., a Watt). There are 6.02e17 quanta per micromol, so this corresponds to
+    !! 4.60 micromol quanta per Joule.
+    !!
+    !! In the Geider formulation, the biomass-specific growth (sec-1) ~ alpha*theta*Irradiance. Comparing Geider's
+    !! calculation to COBALT's in MOM6 - which tracks irradiance in watts m-2, or Joules m-2 sec-1, confirms unit
+    !! consistency:
+    !!
+    !! | | | | | |
+    !! | -- | -- | -- | -- | -- |
+    !! | growth = |         \(\times\,\alpha\)                         | \(\times\,\theta\) |  \(\times\) Irradiance |             |
+    !! | sec-1 =  | g C (g Chl)\(^{-1}\) (\(\mu\)mol quanta m\(^{-2}\))\(^{-1}\) | \(\times\) g Chl (g C)\(^{-1}\) | \(\times\) \(\mu\)mol quanta m\(^{-2}\) sec\(^{-1}\) |    (Geider) |
+    !! | sec-1 =  |     g C (g Chl)\(^{-1}\) (Joule m\(^{-2}\))\(^{-1}\)       | \(\times\) g Chl (g C)\(^{-1}\) | \(\times\)    Joules m\(^{-2}\) sec\(^{-1}\)       |    (COBALT) |
+    !!
     call get_param(param_file, "generic_COBALT", "alpha_Di_hl", phyto(DIAZ)%alpha_hl, &
                    "Chl-a specific initial slope of photosynth-irrad curve, high-light adapted diazotrophs", &
                    units="g C g Chl-1 (micromol quanta m-2)-1", default=0.4e-5, scale = micromolQ2Joule)
@@ -719,8 +719,11 @@ contains
                    units="g chl g C-1", default=0.002)
     call get_param(param_file, "generic_COBALT", "zeta", cobalt%zeta, "cost of biosynthesis", units="none", &
                    default=0.05)
-    ! Baseline MOM6 assumption is that 57% of incoming is in shortwave/visible spectrum.  Multiplication by par_adj
-    ! creates a photosynthetically active fraction of 0.83*0.57 = 0.47, consistent with Baker and Frouin (1987)
+    !!### par_adj
+    !! The baseline MOM6 assumption is that 57% of incoming is in the shortwave/visible spectrum.
+    !! Multiplication by `par_adj`, with a default of 0.83, creates a photosynthetically active fraction of 0.83*0.57 = 0.47,
+    !! consistent with Baker and Frouin [-@baker1987].
+    !!
     call get_param(param_file, "generic_COBALT", "par_adj", cobalt%par_adj, &
                    "photosynthetically active fraction of shortwave radiation", units="none", default= 0.83)
     call get_param(param_file, "generic_COBALT", "photoaclm_opt", cobalt%photoaclm_opt, &
@@ -778,6 +781,8 @@ contains
     !
     call get_param(param_file, "generic_COBALT", "c_2_n", cobalt%c_2_n, "carbon to nitrogen ratio of organic matter", &
                    units="mol C mol N-1", default= 106.0 / 16.0)
+    !!### P:N ratios
+    !!
     !! P:N ratios are simulated using the emergent negative relationship between phytoplankton N:P and the ambient PO4
     !! concentration identified by Galbraith and Martiny [-@galbraith2015].  The default maximum N:P ratio, which is reached in low
     !! P environments, is set to 31 (nearly twice the Redfield ratio).  Minimum N:P ratios were truncated to
@@ -795,7 +800,7 @@ contains
     !! $$ 7.3\,\frac{\mathrm{mol\ P}}{1000\ \mathrm{mol\ C}} \times 0.001 \times \frac{106}{16}
     !! = 0.048\,\frac{\mathrm{mol\ P}}{\mathrm{mol\ N}}\,(\mu\mathrm{mol\ PO_4\ L^{-1}})^{-1} $$
     !!
-    !! Diazotrophs set to a constant default p2n value of 1:40
+    !! Diazotrophs are set to a constant default P:N value of 1:40.
     !!
 
     call get_param(param_file, "generic_COBALT", "p_2_n_min_Di", phyto(DIAZ)%p_2_n_min, &
@@ -845,27 +850,18 @@ contains
                    units="mol P mol N-1", default= 1.0/18.0)
     call get_param(param_file, "generic_COBALT", "q_p_2_n_lgz", zoo(LGZ)%q_p_2_n, "Large zooplankton P:N", &
                    units="mol P mol N-1", default= 1.0/16.0)
-    !
-    !-----------------------------------------------------------------------
-    ! Bacteria growth and stoichiometry
-    !-----------------------------------------------------------------------
-    !
-    ! Growth of free-living bacteria: Following Fasham et al., 1990, COBALT includes an explicit free living bacteria
-    ! group but does not explicitly model attached bacteria.  The bacteria function only as remineralizers of dissolved
-    ! organic nitrogen and do not compete with phytoplankton for inorganic nutrients.  Maximum growth rates of ~1 day-1
-    ! were chosen to be consistent with observed rates in polar waters (Ducklow, 2000; Rich et al., 1997). The default
-    ! half-saturation follows Fasham et al., (1990).  The maximum gross growth efficiency, which is the fraction of
-    ! food ingested that contributes to new biomass, is set to 0.4 following del Giorgio and Cole (2000). Bacterial
-    ! stoichiometry is currently static and set to Redfield, though some evidence suggests they may be more P-rich and
-    ! dynamic (Kirchman, 2000).  Rates entered as day-1 and converted to sec-1 for use in the model.
-    !
-    ! References:
-    ! Fasham (1990): https://elischolar.library.yale.edu/journal_of_marine_research/1981
-    ! Ducklow (2000): Chapter 4 of "Microbial Ecology of the Oceans, 1st ed." (Kirchman ed.)
-    ! Rich et al., (1997): https://doi.org/10.1016/S0967-0645(97)00058-1
-    ! del Giorgio and Cole (2000): Chapter 10 of "Microbial Ecology of the Oceans, 1st ed." (Kirchman ed.)
-    ! Kirchman (2000): Chapter 9 of "Microbial Ecology of the Oceans, 1st ed." (Kirchman ed.)
-    !
+
+    !!### Bacteria growth and stoichiometry
+    !!
+    !! Growth of free-living bacteria: Following Fasham et al. [-@fasham1990], COBALT includes an explicit free living bacteria
+    !! group but does not explicitly model attached bacteria.  The bacteria function only as remineralizers of dissolved
+    !! organic nitrogen and do not compete with phytoplankton for inorganic nutrients.  Maximum growth rates of ~1 day-1
+    !! were chosen to be consistent with observed rates in polar waters [@ducklow2000; @rich1997]. The default
+    !! half-saturation follows Fasham et al. [-@fasham1990].  The maximum gross growth efficiency, which is the fraction of
+    !! food ingested that contributes to new biomass, is set to 0.4 following del Giorgio and Cole [-@delGiorgio2000]. Bacterial
+    !! stoichiometry is currently static and set to Redfield, though some evidence suggests they may be more P-rich and
+    !! dynamic [@kirchman2000].  Rates entered as day-1 and converted to sec-1 for use in the model.
+    !!
     call get_param(param_file, "generic_COBALT", "mu_max_bact", bact(1)%mu_max, "max bacterial growth at 0 deg. C", &
                    units="day-1", default= 1.0, scale = I_sperd)
     call get_param(param_file, "generic_COBALT", "k_ldon_bact", bact(1)%k_ldon, &
@@ -879,21 +875,19 @@ contains
                    "basal respiration rate for bacteria at 0 deg. C", units="day-1", default=0.0075, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "q_p_2_n_bact", bact(1)%q_p_2_n, "Bacteria P:N", &
                    units="mol P mol N-1", default=1.0/16.0)
-    !
-    !-----------------------------------------------------------------------
-    ! Phytoplankton mortality terms
-    !-----------------------------------------------------------------------
-    !
-    ! The parameters that follow pertain to a range of different phytoplankton mortality processes other than being
-    ! consumed by zooplankton.  They include aggregation into sinking detrital particles, virus-driven losses (that
-    ! are also applied to bacteria), cell death (i.e., true phytoplankton mortality) and direct phytoplankton sinking.
-    ! This section also includes parameters for the exudation of fixed carbon by phytoplankton.
-    !
-    ! Phytoplankton mortality terms differ by whether they are density-dependent (i.e., linear versus quadratic),
-    ! temperature-dependent, and whether they vary depending on the condition (or stress) of the phytoplankton. The
-    ! level of stress is defined based on the achieved growth rate relative to the maximum growth rate.  By default,
-    ! stress-dependent mortality begins to increase from 0 when this ratio falls below 0.4 (frac_mu_stress = 0.4).
-    !
+
+    !!### Phytoplankton mortality terms
+    !!
+    !! The parameters that follow pertain to a range of different phytoplankton mortality processes other than being
+    !! consumed by zooplankton.  They include aggregation into sinking detrital particles, virus-driven losses (that
+    !! are also applied to bacteria), cell death (i.e., true phytoplankton mortality) and direct phytoplankton sinking.
+    !! This section also includes parameters for the exudation of fixed carbon by phytoplankton.
+    !!
+    !! Phytoplankton mortality terms differ by whether they are density-dependent (i.e., linear versus quadratic),
+    !! temperature-dependent, and whether they vary depending on the condition (or stress) of the phytoplankton. The
+    !! level of stress is defined based on the achieved growth rate relative to the maximum growth rate.  By default,
+    !! stress-dependent mortality begins to increase from 0 when this ratio falls below 0.4 (frac_mu_stress = 0.4).
+    !!
     call get_param(param_file, "generic_COBALT", "frac_mu_stress_Sm", phyto(SMP)%frac_mu_stress, &
                    "fraction of max growth when stress-dependent losses initiate for small phytoplankton", &
          units="none", default=0.4)
@@ -906,17 +900,14 @@ contains
     call get_param(param_file, "generic_COBALT", "frac_mu_stress_Md", phyto(MDP)%frac_mu_stress, &
                    "fraction of max growth when stress-dependent losses initiate for medium phytoplankton", &
                    units="none", default=0.4)
-    !
-    ! Phytoplankton aggregation is a density-dependent (quadratic) mortality term that is more effective for large
-    ! phytoplankton, following Jackson (1990).  Aggregation rates increase with stress (e.g., Waite et al, 1992).
-    ! As a primarily physical process of greatest importance in cold ecosystems, aggregation is assumed to be
-    ! temperature-independent.  Rates were informed by Jackson's experiments and tuning to satellite-observed blooms.
-    ! Note: Values for these parameters are entered in day-1 (micromol N kg-1)-1 and converted to sec-1 (mol N kg-1)-1
-    !
-    ! References:
-    ! Jackson, 1990 (https://doi.org/10.1016/0198-0149(90)90038-W)
-    ! Waite et al., 1992 (https://doi.org/10.1007/BF00350862)
-    !
+
+    !! Phytoplankton aggregation is a density-dependent (quadratic) mortality term that is more effective for large
+    !! phytoplankton, following Jackson [-@jackson1990].  Aggregation rates increase with stress [e.g., @waite1992].
+    !! As a primarily physical process of greatest importance in cold ecosystems, aggregation is assumed to be
+    !! temperature-independent.  Rates were informed by Jackson's experiments and tuning to satellite-observed blooms.
+    !!
+    !! Note: Values for these parameters are entered in day-1 (micromol N kg-1)-1 and converted to sec-1 (mol N kg-1)-1
+    !!
     call get_param(param_file, "generic_COBALT", "agg_Sm", phyto(SMP)%agg, &
                    "aggregation rate constant for small phytoplankton", units="day-1 (micromol N kg-1)-1", &
                    default=0.05, scale = micromol2mol/sperd)
@@ -930,21 +921,17 @@ contains
     call get_param(param_file, "generic_COBALT", "agg_Md", phyto(MDP)%agg, &
                    "aggregation rate constant for medium phytoplankton", units="day-1 (micromol N kg-1)-1", &
                    default=0.10, scale = micromol2mol/sperd)
-    !
-    ! Phytoplankton viral losses are assumed to be a density-dependent (quadratic) loss term that is more effective
-    ! for small phytoplankton (Murray and Jackson, 1992).  Rates are temperature dependent and assumed to impact both
-    ! phytoplankton and free-living heterotrophic bacteria. For bacteria, rates were set such that ~20% of bacterial
-    ! production is lost to viral lysis (e.g., Fuhrman, 2000; Suttle, 2005).  Viral mortality for small phytoplankton
-    ! (i.e., picophytoplankton) was assumed similar to bacteria, with rates for larger phytoplankton scaled downward
-    ! in accordance with expected decreasing efficacy as surface area to volume ratios decrease.  Viruses are assumed
-    ! active regardless of the stress levels of the cell.
-    ! Note: Values for these parameters are entered in day-1 (micromol N kg-1)-1 and converted to sec-1 (mol N kg-1)-1
-    !
-    ! References:
-    ! Murray and Jackson, 1992 (MEPS, DOI:10.3354/meps089103)
-    ! Fuhrman, 2000.  Impact of viruses on bacterial processes.  In Microbial Ecology of the Oceans (Kirchman)
-    ! Suttle, 2005. (https://www.nature.com/articles/nature04160)
-    !
+
+    !! Phytoplankton viral losses are assumed to be a density-dependent (quadratic) loss term that is more effective
+    !! for small phytoplankton [@murray1992].  Rates are temperature dependent and assumed to impact both
+    !! phytoplankton and free-living heterotrophic bacteria. For bacteria, rates were set such that ~20% of bacterial
+    !! production is lost to viral lysis [e.g., @fuhrman2000; @suttle2005].  Viral mortality for small phytoplankton
+    !! (i.e., picophytoplankton) was assumed similar to bacteria, with rates for larger phytoplankton scaled downward
+    !! in accordance with expected decreasing efficacy as surface area to volume ratios decrease.  Viruses are assumed
+    !! active regardless of the stress levels of the cell.
+    !!
+    !! Note: Values for these parameters are entered in day-1 (micromol N kg-1)-1 and converted to sec-1 (mol N kg-1)-1
+    !!
     call get_param(param_file, "generic_COBALT", "vir_Sm", phyto(SMP)%vir, &
                    "virus-driven loss rate constant for small phytoplankton @ 0 deg. C", &
                    units="day-1 (micromol N kg-1)-1", default=0.25, scale = micromol2mol/sperd)
@@ -962,13 +949,14 @@ contains
                    units="day-1 (micromol N kg-1)-1", default=0.25, scale = micromol2mol/sperd)
     call get_param(param_file, "generic_COBALT", "ktemp_vir", cobalt%vir_ktemp, &
                    "temperature dependence of viral loss rates", units="deg. C-1", default= 0.063)
-    !
-    ! Phytoplankton cell death (mortality) is assumed to be a density-independent (linear) loss that increases
-    ! with temperature and stress.  It is currently turned off by default.  However, it has been found that a
-    ! modest amount of cell death (0.01 day-1 at 0 deg. C) may be important for controlling the remineralization
-    ! length scale of directly sinking phytoplankton, so this default may change.
-    ! Note: rates are entered as day-1 and converted to sec-1
-    !
+
+    !! Phytoplankton cell death (mortality) is assumed to be a density-independent (linear) loss that increases
+    !! with temperature and stress.  It is currently turned off by default.  However, it has been found that a
+    !! modest amount of cell death (0.01 day-1 at 0 deg. C) may be important for controlling the remineralization
+    !! length scale of directly sinking phytoplankton, so this default may change.
+    !!
+    !! Note: rates are entered as day-1 and converted to sec-1
+    !!
     call get_param(param_file, "generic_COBALT", "mort_Sm", phyto(SMP)%mort, &
                    "mortality (cell death) rate constant for small phytoplankton @ 0 deg. C", &
                    units="day-1", default=0.0, scale=I_sperd)
@@ -988,10 +976,10 @@ contains
     call get_param(param_file, "generic_COBALT", "phi_sidiss_mort_Lg", phyto(LGP)%phi_sidiss_mort, &
                    "fraction of larger diatom silica dissolved during respiration and mortality", &
                    units="none", default=0.0)
-    !
-    ! Phytoplankton loss of organic carbon to exudation is assumed to be a constant fraction of NPP following Baines
-    ! and Pace (1991) (https://aslopubs.onlinelibrary.wiley.com/doi/abs/10.4319/lo.1991.36.6.1078)
-    !
+
+    !! Phytoplankton loss of organic carbon to exudation is assumed to be a constant fraction of NPP following Baines
+    !! and Pace [-@baines1991].
+    !!
     call get_param(param_file, "generic_COBALT", "exu_Sm",phyto(SMP)%exu, &
                    "fraction of small phytoplankton net primary production exuded as dissolved organic material", &
                    units="none", default=0.13)
@@ -1004,11 +992,11 @@ contains
     call get_param(param_file, "generic_COBALT", "exu_Md",phyto(MDP)%exu, &
                    "fraction of medium phytoplankton net primary production exuded as dissolved organic material", &
                    units="none", default=0.13)
-    !
-    ! Phytoplankton maximum sinking rates (non-aggregated).  These are entered as m day-1 and converted to m sec-1.
-    ! Values are based on Smayda, 1971.  https://doi.org/10.1016/0025-3227(71)90070-3.  Sinking rates are stress
-    ! dependent and approach these maximum values as growth rates approach 0.
-    !
+
+    !! Phytoplankton maximum sinking rates (non-aggregated) are entered as m day-1 and converted to m sec-1.
+    !! Values are based on Smayda [-@smayda1971]. Sinking rates are stress
+    !! dependent and approach these maximum values as growth rates approach 0.
+    !!
     call get_param(param_file, "generic_COBALT", "sink_max_Di", phyto(DIAZ)%sink_max, &
                    "diazotroph max sink rate (non-aggregated)", units="m day-1", default=1.0, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "sink_max_Lg", phyto(LGP)%sink_max, &
@@ -1017,27 +1005,20 @@ contains
                    "medium phytoplankton max sink rate (non-aggregated)", units="m day-1", default=1.0, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "sink_max_Sm", phyto(SMP)%sink_max, &
                    "small phytoplankton max sink rate (non-aggregated)", units="m day-1", default=0.0, scale=I_sperd)
-    !
-    !-----------------------------------------------------------------------
-    ! Zooplankton grazing and growth parameters
-    !-----------------------------------------------------------------------
-    !
-    ! Zooplankton maximum ingestion rates are based on the allometric relationship of Hansen et al. (1997) with tuning
-    ! as described in Stock and Dunne (2010): Grazing half-saturation constants are assumed to not vary with size and
-    ! are calibrated to create a phytoplankton standing stock/turnover that is consistent with observations.  The
-    ! maximum ingestion rate for small zooplankton is reduced by 20% relative to Hansen et al.'s mean value as a means
-    ! of calibrating the relative abundance of small, medium and large phytoplankton.  While some studies have suggested
-    ! that the temperature dependence of maximum zooplankton grazing may differ from that of phytoplankton growth,
-    ! published findings are equivocal, so the temperature dependence of zooplankton grazing was kept equal to that of
-    ! phytoplankton.  Discussion of this point, with references, can be found in Stock et al., 2014.
-    !
-    ! Note: Maximum ingestion rates are entered in day-1 and then converted to sec-1
-    !
-    ! References:
-    ! Hansen et al., 1997 (https://doi.org/10.4319/lo.1997.42.4.0687)
-    ! Stock and Dunne, 2010 (https://doi.org/10.1016/j.dsr.2009.10.006)
-    ! Stock et al., 2014 (https://doi.org/10.1016/j.pocean.2013.07.001)
-    !
+
+    !!### Zooplankton grazing and growth parameters
+    !!
+    !! Zooplankton maximum ingestion rates are based on the allometric relationship of Hansen et al. [-@hansen1997] with tuning
+    !! as described in Stock and Dunne [-@stock2010]: Grazing half-saturation constants are assumed to not vary with size and
+    !! are calibrated to create a phytoplankton standing stock/turnover that is consistent with observations.  The
+    !! maximum ingestion rate for small zooplankton is reduced by 20% relative to Hansen et al.'s mean value as a means
+    !! of calibrating the relative abundance of small, medium and large phytoplankton.  While some studies have suggested
+    !! that the temperature dependence of maximum zooplankton grazing may differ from that of phytoplankton growth,
+    !! published findings are equivocal, so the temperature dependence of zooplankton grazing was kept equal to that of
+    !! phytoplankton.  Discussion of this point, with references, can be found in Stock et al. [-@stock2014].
+    !!
+    !! Note: Maximum ingestion rates are entered in day-1 and then converted to sec-1
+    !!
     call get_param(param_file, "generic_COBALT", "imax_smz", zoo(SMZ)%imax, &
                    "max ingestion rate for small zooplankton @ 0 deg. C", units="day-1", default=0.8*1.42, &
                    scale=I_sperd)
@@ -1057,22 +1038,20 @@ contains
                    "exponential temperature dependence of medium zooplankton rates", units="deg. C-1", default=0.063)
     call get_param(param_file, "generic_COBALT", "ktemp_lgz", zoo(LGZ)%ktemp, &
                    "exponential temperature dependence of large zooplankton rates", units="deg. C-1", default=0.063)
-    !
-    ! Prey availability parameters.  These parameters set the "innate prey availability", or ipa, of each plankton prey
-    ! resource to each zooplankton consumer.  The syntax is "consumer_ipa_prey".  These innate availabilities are then
-    ! modulated by density dependent switching between alternative prey types (e.g., herbivory versus carnivory) as
-    ! described in Stock et al. (2008).  The innate prey availabilities are informed by typical predator-prey size
-    ! ratios (Hansen et al., 1994; Fuchs and Franks, 2010), with the preferred size classes being 1 size below but
-    ! some flexibility around these preferred items.  All innate prey availabilities must fall between 0 and 1.
-    !
-    ! NOTE: FOR COMPUTATIONAL EFFICIENCY, ONLY THE DEFAULT INTERACTIONS ARE INCLUDED IN THE CODE.  IF YOU ADD A NEW
-    !      PREDATOR-PREY LINK, YOU WILL NEED TO ADD IT TO THE SOURCE/SINK CALCULATIONS LATER IN THIS ROUTINE AS WELL.
-    !
-    ! References:
-    ! Stock et al. (2008): https://doi.org/10.1016/j.jmarsys.2007.12.004
-    ! Hansen et al. (1994): https://doi.org/10.4319/lo.1994.39.2.0395
-    ! Fuchs and Franks (2010): https://doi.org/10.3354/meps08716
-    !
+
+    !! Prey availability parameters set the "innate prey availability", or ipa, of each plankton prey
+    !! resource to each zooplankton consumer. The syntax is "consumer_ipa_prey". These innate availabilities are then
+    !! modulated by density dependent switching between alternative prey types (e.g., herbivory versus carnivory) as
+    !! described in Stock et al. [-@stock2008]. The innate prey availabilities are informed by typical predator-prey size
+    !! ratios [@hansen1994; @fuchs2010], with the preferred size classes being 1 size below but
+    !! some flexibility around these preferred items. All innate prey availabilities must fall between 0 and 1.
+    !!
+    !!@note
+    !! For computational efficiency, only the default interactions are included in the code. If you add a new
+    !! predator-prey link, you will need to add it to the source/sink calculations later in this routine as well.
+    !!@endnote
+    !!
+
     ! Small zooplankton innate prey availabilities
     !
     call get_param(param_file, "generic_COBALT", "smz_ipa_smp", zoo(SMZ)%ipa_smp, &
@@ -1156,25 +1135,20 @@ contains
                    "innate availability of bacteria to large zooplankton feeding (0-1)", units="none", default=0.0)
     call get_param(param_file, "generic_COBALT", "lgz_ipa_det", zoo(LGZ)%ipa_det, &
                    "innate availability of detritus to large zooplankton feeding (0-1)", units="none", default=0.0)
-    !
-    ! Switching parameters: The innate availabilities of prey items defined above are modulated by density dependent
-    ! switching between alternative prey types.  That is, when phytoplankton prey are more abundant than zooplankton
-    ! prey, the consumer community is implicitly assumed to be mainly herbivores rather than carnivores, reducing
-    ! feeding on the less abundant prey type and increasing feeding on the more abundant type.  This has a stabilizing
-    ! effect on the model dynamics and promotes co-existence.  Following Fasham et al. (1990), a ratio-based approach
-    ! was used.  The strength of the switching response, however, was weakened to avoid unrealistically strong
-    ! interference between alternative prey types (Gentleman et al., 2003).  The parameters below are exponents applied
-    ! in the ratio-based calculation that control the strength of this response.  Higher values reduce the response
-    ! strength while lower values increase it (mswitch = nswitch = 1 gives Fasham).  The parameterization is fully
-    ! described in Stock et al. (2008).  Note that the switching occurs between broadly defined groups
-    ! (i.e., phytoplankton versus zooplankton) rather than between each state variable. Details of these groups can
-    ! be found in the grazing dynamics (Section 3.1).
-    !
-    ! References:
-    ! Fasham et al. (1990): https://elischolar.library.yale.edu/journal_of_marine_research/1981
-    ! Gentleman et al. (2003): https://doi.org/10.1016/j.dsr2.2003.07.001
-    ! Stock et al. (2008): https://doi.org/10.1016/j.jmarsys.2007.12.004
-    !
+
+    !! Switching parameters: The innate availabilities of prey items defined above are modulated by density dependent
+    !! switching between alternative prey types. That is, when phytoplankton prey are more abundant than zooplankton
+    !! prey, the consumer community is implicitly assumed to be mainly herbivores rather than carnivores, reducing
+    !! feeding on the less abundant prey type and increasing feeding on the more abundant type. This has a stabilizing
+    !! effect on the model dynamics and promotes co-existence.  Following Fasham et al. [-@fasham1990], a ratio-based approach
+    !! was used. The strength of the switching response, however, was weakened to avoid unrealistically strong
+    !! interference between alternative prey types [@gentleman2003]. The parameters below are exponents applied
+    !! in the ratio-based calculation that control the strength of this response. Higher values reduce the response
+    !! strength while lower values increase it (mswitch = nswitch = 1 gives Fasham). The parameterization is fully
+    !! described in Stock et al. [-@stock2008]. Note that the switching occurs between broadly defined groups
+    !! (i.e., phytoplankton versus zooplankton) rather than between each state variable. Details of these groups can
+    !! be found in the grazing dynamics (Section 3.1 of [[generic_COBALT_update_from_source]]).
+    !!
     call get_param(param_file, "generic_COBALT", "nswitch_smz", zoo(SMZ)%nswitch, &
                    "prey switching parameter 1 for small zooplankton", units="none", default=2.0)
     call get_param(param_file, "generic_COBALT", "nswitch_mdz", zoo(MDZ)%nswitch, &
@@ -1187,20 +1161,17 @@ contains
                    "prey switching parameter 2 for medium zooplankton", units="none", default=2.0)
     call get_param(param_file, "generic_COBALT", "mswitch_lgz", zoo(LGZ)%mswitch, &
                    "prey switching parameter 2 for large zooplankton", units="none", default=2.0)
-    !
-    !----------------------------------------------------------------------
-    ! Zooplankton bioenergetics and partitioning of ingested material
-    !----------------------------------------------------------------------
-    !
-    ! Prey consumed by zooplankton is either used to produce new zooplankton biomass (anabolic metabolism), respired
-    ! (catabolic metabolism), or egested as fecal pellets or dissolved organic material.  The maximum fraction of
-    ! ingestion partitioned to growth is set by the gross growth efficiency, which is 0.4 following Hansen et al.,
-    ! (1997, https://doi.org/10.4319/lo.1997.42.4.0687) and Straile (1997, https://doi.org/10.4319/lo.1997.42.6.1375).
-    ! This value is approached as grazing rates far exceed basal respiration rates (bresp). The gross growth efficiency
-    ! approaches 0 as ingestion approaches basal metabolic rates.  Basal metabolic rates were calibrated to produce
-    ! reasonable mesozooplankton biomass/production in subtropical gyres following Stock and Dunne (2010,
-    ! https://doi.org/10.1016/j.dsr.2009.10.006).  Values near the lower end of observed range were needed.
-    !
+
+    !!### Zooplankton bioenergetics and partitioning of ingested material
+    !! Prey consumed by zooplankton is either used to produce new zooplankton biomass (anabolic metabolism), respired
+    !! (catabolic metabolism), or egested as fecal pellets or dissolved organic material. The maximum fraction of
+    !! ingestion partitioned to growth is set by the gross growth efficiency, which is 0.4 following Hansen et al.
+    !! [-@hansen1997] and Straile [-@straile1997].
+    !! This value is approached as grazing rates far exceed basal respiration rates (bresp). The gross growth efficiency
+    !! approaches 0 as ingestion approaches basal metabolic rates. Basal metabolic rates were calibrated to produce
+    !! reasonable mesozooplankton biomass/production in subtropical gyres following Stock and Dunne [-@stock2010].
+    !! Values near the lower end of observed range were needed.
+    !!
     call get_param(param_file, "generic_COBALT", "gge_max_smz", zoo(SMZ)%gge_max, &
                    "maximum gross growth efficiency for small zooplankton", units="none", default=0.4)
     call get_param(param_file, "generic_COBALT", "gge_max_mdz",zoo(MDZ)%gge_max, &
@@ -1213,38 +1184,32 @@ contains
                    "basal respiration rate for medium zooplankton", units="day-1", default=0.008,scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "bresp_lgz", zoo(LGZ)%bresp, &
                    "basal respiration rate for large zooplankton", units="day-1", default=0.0032, scale=I_sperd)
-    !
-    ! By default, 30% of food ingested by zooplankton is egested as either particulate or dissolved organic material.
-    ! Fluxes to dissolved organic material must then be partitioned between labile, semilabile and semirefractory
-    ! pools.  30% egestion is based on the finding that 70% of ingested material is assimilated (Carlotti et al., 2000,
-    ! Nagata, 2000).  Partitioning is skewed toward particulate detritus for large zooplankton and dissolved for small.
-    ! Tuning the fraction of egested material that goes to sinking detritus is one of the primary ways of adjusting the
-    ! export ratio and the total net primary production (Stock and Dunne, 2010).  The partitioning between dissolved
-    ! organic pools calibrated for broad-scale consistency with observed patterns (Abell et al., 2000; Wheeler et al.,
-    ! 1997; and Vidal et al., 1999).
-    !
-    ! Note: The total partitioning of ingestion to particulate and dissolved phases should equal 30% in the default
-    !       settings.  To ensure this, the partitioning to the dissolved pools is referenced to (0.3 - phi_det), where
-    !       phi_det is the fraction of ingestion partitioned to particulate detritus.  100% of the material partitioned
-    !       to the dissolved pool must be enter labile, semi-labile or semi-refractory pools.  The defaults are:
-    !
-    !                            nitrogen        phosphorus
-    !           labile             62.5%            57.5%
-    !         semi-labile          30.0%            30.0%
-    !       semi-refractory         7.5%            12.5%
-    !           total             100.0%           100.0%
-    !
-    ! IF YOU CHOOSE TO ALTER THESE PARAMETERS, BE SURE TO ALTER THEM IN A MANNER THAT ENSURES THAT ALL UNDIGESTED
-    ! MATERIAL IS ACCOUNTED FOR.  IF YOU CHANGE ONE, YOU MAY NEED TO CHANGE OTHERS!
-    !
-    ! References:
-    ! Carlotti et al., 2000. Modeling zooplankton dynamics. Zooplankton Methodology Manual, pp. 571-667.
-    ! Nagata, 2000. Chapter 5 of "Microbial Ecology of the Oceans, 1st ed." (Kirchman ed.)
-    ! Stock and Dunne, 2010. (https://doi.org/10.1016/j.dsr.2009.10.006)
-    ! Abell et al., 2000. (https://elischolar.library.yale.edu/journal_of_marine_research/2349)
-    ! Wheeler et al., 1997. (https://doi.org/10.1016/S0967-0637(96)00089-1)
-    ! Vidal et al., 1999. (https://doi.org/10.4319/lo.1999.44.1.0106)
-    !
+
+    !! By default, 30% of food ingested by zooplankton is egested as either particulate or dissolved organic material.
+    !! Fluxes to dissolved organic material must then be partitioned between labile, semilabile and semirefractory
+    !! pools. 30% egestion is based on the finding that 70% of ingested material is assimilated [@carlotti2000; @nagata2000].
+    !! Partitioning is skewed toward particulate detritus for large zooplankton and dissolved for small.
+    !! Tuning the fraction of egested material that goes to sinking detritus is one of the primary ways of adjusting the
+    !! export ratio and the total net primary production [@stock2010]. The partitioning between dissolved
+    !! organic pools calibrated for broad-scale consistency with observed patterns [@abell2000; @libby1997; @vidal1999].
+    !!
+    !!@note
+    !! The total partitioning of ingestion to particulate and dissolved phases should equal 30% in the default
+    !! settings.  To ensure this, the partitioning to the dissolved pools is referenced to (0.3 - phi_det), where
+    !! phi_det is the fraction of ingestion partitioned to particulate detritus.  100% of the material partitioned
+    !! to the dissolved pool must enter the labile, semi-labile or semi-refractory pools.  The defaults are:
+    !!
+    !! | Pool             | Nitrogen | Phosphorus |
+    !! |------------------|---------:|-----------:|
+    !! | Labile           |    62.5% |      57.5% |
+    !! | Semi-labile      |    30.0% |      30.0% |
+    !! | Semi-refractory  |     7.5% |      12.5% |
+    !! | Total            |   100.0% |     100.0% |
+    !!
+    !! **If you choose to alter these parameters, be sure to alter them in a manner that ensures that all undigested
+    !! material is accounted for. If you change one, you may need to change others!**
+    !!@endnote
+    !!
     call get_param(param_file, "generic_COBALT", "phi_det_smz", zoo(SMZ)%phi_det, &
                    "fraction of ingestion by small zooplankton to detritus", units="none", default=0.0)
     call get_param(param_file, "generic_COBALT", "phi_det_mdz", zoo(MDZ)%phi_det, &
@@ -1315,14 +1280,11 @@ contains
                    "fraction of silica ingestion by medium zooplankton to si detritus", units="none", default=0.15)
     call get_param(param_file, "generic_COBALT", "phi_det_si_lgz", zoo(LGZ)%phi_det_si, &
                    "fraction of silica ingestion by large zooplankton to si detritus", units="none", default=0.30)
-	!
-    !----------------------------------------------------------------------
-    ! Partitioning of viral losses to various dissolved pools
-    !----------------------------------------------------------------------
-    !
-    ! All mortality from viruses goes to dissolved organic carbon pools.  Partitioning is assumed to be the same as
-    ! zooplankton egestion that is routed to dissolved organic nitrogen pools.
-    !
+
+    !!### Partitioning of viral losses to various dissolved pools
+    !! All mortality from viruses goes to dissolved organic carbon pools. Partitioning is assumed to be the same as
+    !! zooplankton egestion that is routed to dissolved organic nitrogen pools.
+    !!
     call get_param(param_file, "generic_COBALT", "phi_ldon_vir",  cobalt%lysis_phi_ldon, &
                    "fraction of viral lysis of N to labile dissolved organic nitrogen", units="none", default=0.625)
     call get_param(param_file, "generic_COBALT", "phi_srdon_vir", cobalt%lysis_phi_srdon, &
@@ -1338,18 +1300,15 @@ contains
     call get_param(param_file, "generic_COBALT", "phi_sldop_vir", cobalt%lysis_phi_sldop, &
                    "fraction of viral lysis of P to semi-labile dissolved organic phosphorus", units="none", &
                    default=0.3)
-    !
-    !----------------------------------------------------------------------
-    ! Parameters for feeding by unresolved higher predators
-    !----------------------------------------------------------------------
-    !
-    ! Higher predators (e.g., fish) in the default COBALT setup are modeled as a density-dependent (quadratic) loss
-    ! term on medium and large zooplankton.  This implicitly assumes that the biomass of higher predators scales in
-    ! proportion with the biomass of the prey (as one might expect from mobile prey-seeking predators).  Parameter
-    ! values are based on a simple extrapolation of allometric relationships for zooplankton (i.e., Hansen et al.,
-    ! 1997; https://doi.org/10.4319/lo.1997.42.4.0687).  Prey switching is assumed to occur between medium and large
-    ! zooplankton (Rykaczewski and Checkley, https://doi.org/10.1073/pnas.0711777105).
-    !
+
+    !!### Parameters for feeding by unresolved higher predators
+    !!
+    !! Higher predators (e.g., fish) in the default COBALT setup are modeled as a density-dependent (quadratic) loss
+    !! term on medium and large zooplankton. This implicitly assumes that the biomass of higher predators scales in
+    !! proportion with the biomass of the prey (as one might expect from mobile prey-seeking predators). Parameter
+    !! values are based on a simple extrapolation of allometric relationships for zooplankton [@hansen1997].
+    !! Prey switching is assumed to occur between medium and large zooplankton [@rykaczewski2008].
+    !!
     call get_param(param_file, "generic_COBALT", "imax_hp", cobalt%imax_hp, &
                    "max ingestion rate for higher predators @ 0 deg. C", units="day-1", default=0.09, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "ki_hp", cobalt%ki_hp, "half-sat for ingestion by higher predators", &
@@ -1389,13 +1348,15 @@ contains
                    "innate availability of bacteria to higher predator feeding (0-1)", units="none", default=0.0)
     call get_param(param_file, "generic_COBALT", "hp_ipa_det", cobalt%hp_ipa_det, &
                    "innate availability of detritus to higher predator feeding (0-1)", units="none", default=0.0)
-    ! Material ingested by higher predators is partitioned between detritus, remineralization, and dissolved organic
-    ! nitrogen and phosphorus (DON, DOP):
-    ! Remineralization = 1.0 - hp_phi_det - hp_phi_ldon - hp_phi_sldon - hp_phi_srdon
-    ! hp_phi_det + hp_phi_ldon + hp_phi_sldon + hp_phi_srdon must equal 0.35 to maintain the assimilation efficiency
-    ! The same relationships apply to P, using hp_phi_ldop, hp_phi_sldop, and hp_phi_srdop.
-    ! The DON/DOP pathways generalize higher predator egestion for future experiments and default to zero to avoid
-    ! changing answers. When used, set both DON and DOP fractions; they need not be equal.
+
+    !! Material ingested by higher predators is partitioned between detritus, remineralization, and dissolved organic
+    !! nitrogen and phosphorus (DON, DOP):
+    !! `Remineralization = 1.0 - hp_phi_det - hp_phi_ldon - hp_phi_sldon - hp_phi_srdon`
+    !! `hp_phi_det + hp_phi_ldon + hp_phi_sldon + hp_phi_srdon` must equal 0.35 to maintain the assimilation efficiency
+    !! The same relationships apply to P, using `hp_phi_ldop`, `hp_phi_sldop`, and `hp_phi_srdop`.
+    !! The DON/DOP pathways generalize higher predator egestion for future experiments and default to zero to avoid
+    !! changing answers. When used, set both DON and DOP fractions; they need not be equal.
+    !!
     call get_param(param_file, "generic_COBALT", "hp_phi_det", cobalt%hp_phi_det, &
                    "fraction of ingestion by higher predators to detritus", units="none", default=0.35)
     call get_param(param_file, "generic_COBALT", "hp_phi_ldon", cobalt%hp_phi_ldon, &
@@ -1424,15 +1385,14 @@ contains
     call get_param(param_file, "generic_COBALT", "half_life_14c", cobalt%half_life_14c, "half_life_14c", units="s", default= 5730.0 )                  ! s
     call get_param(param_file, "generic_COBALT", "lambda_14c",    cobalt%lambda_14c,    "lambda_14c",    units="-s", &
                    default= log(2.0) / (cobalt%half_life_14c), scale = I_spery )
-    !
-    !---------------------------------------------------------------------------
-    ! Ballast, remineralization and iron scavenging parameters (Section 4 of code)
-    !---------------------------------------------------------------------------
-    !
-    ! Parameters controlling the production of calcium carbonate and aragonite detritus are tuned to match global flux
-    ! estimates.  Values are entered as moles of calcium carbonate detritus created per mole of organic C detritus
-    ! produced within plankton foodweb pathways associated with shell forming organisms.  Values are then converted to
-    ! per mole of N detritus.  Note that the rates are scaled by the saturation state (see Section 4 of the code).
+
+    !!### Ballast, remineralization and iron scavenging parameters
+    !! Parameters controlling the production of calcium carbonate and aragonite detritus are tuned to match global flux
+    !! estimates.  Values are entered as moles of calcium carbonate detritus created per mole of organic C detritus
+    !! produced within plankton foodweb pathways associated with shell forming organisms.  Values are then converted to
+    !! per mole of N detritus.  Note that the rates are scaled by the saturation state (see Section 4 of
+    !! [[generic_COBALT_update_from_source]]).
+    !!
     call get_param(param_file, "generic_COBALT", "ca_2_n_arag", cobalt%ca_2_n_arag, &
                    "ratio of aragonite detritus prod. to org. C detritus prod. by aragonite shell formers", &
                    units="mol cadet_arag mol org. C-1", default= 0.055, scale = c2n)
@@ -1442,25 +1402,23 @@ contains
     call get_param(param_file, "generic_COBALT", "caco3_sat_max", cobalt%caco3_sat_max, &
                   "cap for positive scaling of caco3 detritus prod with saturation state", units="none", default= 10.0)
 
-    ! << flags to include neritic CaCO3 burial and enhanced CaCO3 dissolution >>
-    ! If the logical flag "do_ner_ca_bur" is set to true, neritic CaCO3 burial in shallow water (≤150 m) is activated.
-    ! Burial rates are based on O'Mara & Dunne (2019) and affect alkalinity and DIC at a 2:1 ratio.
-    ! The burial flux is vertically distributed evenly over the top 150m of the water column.
-    ! This is not exactly 150 m, but extends down to the model layer that includes the 150m depth.
-    ! The impact of neritic burial is distributed over 150m to account for the limited ability of global models
-    ! to resolve coastal bathymetry. In high-resolution regional models, a better approach is to apply the burial
-    ! effect directly to the bottom boundary condition via b_alk and b_dic.
-    ! The spatial pattern is prescribed, while the magnitude is temporally constant.
-    ! If the logical flag "do_resp_ca_diss" is set to true, respiration-driven CaCO3 dissolution
-    ! due to localized undersaturation around sinking particles is activated.
-    ! This is parameterized as a fixed ratio of organic matter remineralization, targeting enhanced
-    ! CaCO3 dissolution in the upper ocean (e.g., ≤300 m; Kwon et al., 2024).
-    ! The ratio is chosen to yield a global CaCO3 flux of ~0.75 Pg-C yr-1 at 300 m, consistent with
-    ! Sulpis et al. (2021), who estimated 0.9 ± 0.15 Pg-C yr-1.
-    !
-    ! O'Mara and Dunne, 2019; https://www.nature.com/articles/s41598-019-41064-w
-    ! Kwon et al., 2024; https://www.science.org/doi/10.1126/sciadv.adl0779
-    ! Sulpis et al., 2021; https://www.nature.com/articles/s41561-021-00743-y
+    !!#### Flags to include neritic CaCO3 burial and enhanced CaCO3 dissolution
+    !! If the logical flag `do_ner_ca_bur` is set to true, neritic CaCO3 burial in shallow water (≤150 m) is activated.
+    !! Burial rates are based on O'Mara & Dunne [-@omara2019] and affect alkalinity and DIC at a 2:1 ratio.
+    !! The burial flux is vertically distributed evenly over the top 150m of the water column.
+    !! This is not exactly 150 m, but extends down to the model layer that includes the 150m depth.
+    !! The impact of neritic burial is distributed over 150m to account for the limited ability of global models
+    !! to resolve coastal bathymetry. In high-resolution regional models, a better approach is to apply the burial
+    !! effect directly to the bottom boundary condition via `b_alk` and `b_dic`.
+    !! The spatial pattern is prescribed, while the magnitude is temporally constant.
+    !!
+    !! If the logical flag `do_resp_ca_diss` is set to true, respiration-driven CaCO3 dissolution
+    !! due to localized undersaturation around sinking particles is activated.
+    !! This is parameterized as a fixed ratio of organic matter remineralization, targeting enhanced
+    !! CaCO3 dissolution in the upper ocean [e.g., ≤300 m; @kwon2024].
+    !! The ratio is chosen to yield a global CaCO3 flux of ~0.75 Pg-C yr-1 at 300 m, consistent with
+    !! Sulpis et al. [-@sulpis2021] who estimated 0.9 ± 0.15 Pg-C yr-1.
+    !!
     call get_param(param_file, "generic_COBALT", "do_ner_ca_bur", cobalt%do_ner_ca_bur, &
             "logical flag to include neritic CaCO3 burial", default=.false.)
     call get_param(param_file, "generic_COBALT", "do_resp_ca_diss", cobalt%do_resp_ca_diss, &
@@ -1476,7 +1434,9 @@ contains
                    units="kg (mol N)-1", default = 0.0, scale = c2n)
     ! >>
 
-    ! Organic matter remineralization: Oxygen and temperature dependence follows Laufkotter et al. (2017).
+    !!#### Organic matter remineralization
+    !! Oxygen and temperature dependence follows Laufkötter et al. [-@laufkotter2017].
+    !!
     call get_param(param_file, "generic_COBALT", "k_o2", cobalt%k_o2, "O2 half-saturation for remineralization", &
                    units="mol O2 kg-1", default= 8.0e-6)
     call get_param(param_file, "generic_COBALT", "k_no3_denit", cobalt%k_no3_denit, &
@@ -1487,17 +1447,19 @@ contains
                    "Temperature dependence of remineralization", units="deg C-1", default=0.063)
     call get_param(param_file, "generic_COBALT", "remin_ramp_scale", cobalt%remin_ramp_scale, &
                    "depth scale from the surface over which remineralization ramps up", units="m", default= 50.0)
-    ! gamma_ndet is set to produce a e-folding length scale for fresh (unprotected) organic matter of ~190m at ~10 deg. C,
-    ! consistent with the Martin curve. The value has been defined as a function of the sinking rate for "standard detritus
-    ! (i.e., zooplankton fecal pellets/phytoplankton aggregates) so that the remineralization length-scale is preserved even
-    ! if the sinking rate changed. Once established, gamma_ndet is also used for fast sinking detritus
-    ! (i.e., unprotected organic matter is assumed to decay at similar rates regardless of whether it sinking slowly or quickly).
-    ! This means that the ratio of the remineralization length-scale for unprotected fast sinking detritus relative to that for
-    ! unprotected standard detritus equal the ratio of their sinking speeds (wsink_fast/wsink).
+    !! `gamma_ndet` is set to produce a e-folding length scale for fresh (unprotected) organic matter of ~190m at ~10 deg. C,
+    !! consistent with the Martin curve. The value has been defined as a function of the sinking rate for "standard detritus"
+    !! (i.e., zooplankton fecal pellets/phytoplankton aggregates) so that the remineralization length-scale is preserved even
+    !! if the sinking rate changed. Once established, `gamma_ndet` is also used for fast sinking detritus
+    !! (i.e., unprotected organic matter is assumed to decay at similar rates regardless of whether it sinking slowly or quickly).
+    !! This means that the ratio of the remineralization length-scale for unprotected fast sinking detritus relative to that for
+    !! unprotected standard detritus equal the ratio of their sinking speeds (wsink_fast/wsink).
+    !!
     call get_param(param_file, "generic_COBALT", "gamma_ndet", cobalt%gamma_ndet, &
                    "Remineralization rate for unprotected organic matter", units="s-1", default=cobalt%wsink/350.0)
-    ! mineral ballasting after Klaas and Archer (2002) and Dunne et al. (2007) (see p. 3)
-    ! conversion is 0.070 g C (g Ca)-1 to moles N (mole Ca)-1; Similar conversions below, but lith remains per gram
+    !! Mineral ballasting follows Klaas and Archer [-@klaas2002] and Dunne et al. [-@dunne2007] (see p. 3)
+    !! The conversion is 0.070 g C (g Ca)-1 to moles N (mole Ca)-1; Similar conversions below, but lith remains per gram
+    !!
     call get_param(param_file, "generic_COBALT", "rpcaco3", cobalt%rpcaco3, "Organic matter protection from CaCO3", &
                    units="mol N mol Ca-1", default= 0.070/12.0*16.0/106.0*100.0)
     call get_param(param_file, "generic_COBALT", "rplith", cobalt%rplith, &
@@ -1528,17 +1490,19 @@ contains
     call get_param(param_file, "generic_COBALT", "k_lith", cobalt%k_lith, &
                    "background formation rate of lithogenic detritus", units="year-1", default= 0.5, scale = I_spery)
 
-    ! Iron scavenging parameters
-    ! Background and don-proportional ligand concentrations were coarsely calibrated to Volker and Tagliabue (2015)
+    !!#### Iron scavenging parameters
+    !! Background and DON-proportional ligand concentrations were coarsely calibrated to Volker and Tagliabue [-@volker2015].
+    !!
     call get_param(param_file, "generic_COBALT", "felig_bkg", cobalt%felig_bkg, &
                    "background organic ligand concentration", units="mol Fe kg-1", default= 0.5e-9)
     call get_param(param_file, "generic_COBALT", "felig_2_don", cobalt%felig_2_don, &
                    "proportionality for enhancing ligands with non-refractory don", units="mol lig (mol N)-1", &
                    default= 0.5e-3)
-    ! Scavenging coefficients -  alpha_fescav allows for a linear scavenging rate for free iron (feprime) used in
-    ! COBALTv1, beta_fescav scales the reaction between feprime and ndet and is the default for COBALTv2 and beyond
-    ! In either case, values are calibrated to create reasonable levels of iron, iron-limitation and HNLC regions
-    ! (e.g., see Tagliabue et al., 2016).
+    !! Scavenging coefficients:  `alpha_fescav` allows for a linear scavenging rate for free iron (feprime) used in
+    !! COBALTv1, `beta_fescav` scales the reaction between feprime and ndet and is the default for COBALTv2 and beyond
+    !! In either case, values are calibrated to create reasonable levels of iron, iron-limitation and HNLC regions
+    !! [e.g., @tagliabue2016].
+    !!
     call get_param(param_file, "generic_COBALT", "alpha_fescav", cobalt%alpha_fescav, &
                    "linear iron scavenging rate constant", units="year-1", default= 0.0, scale = I_spery)
     call get_param(param_file, "generic_COBALT", "beta_fescav", cobalt%beta_fescav, &
@@ -1547,12 +1511,14 @@ contains
     ! Value coarsely tuned to ferrocline
     call get_param(param_file, "generic_COBALT", "remin_eff_fedet", cobalt%remin_eff_fedet, &
                    "iron remineralization efficiency relative to organic matter", units="unitless", default= 0.25)
-    ! mimics the impact of oxygen free radicals on iron binding; tuned to observed hydrogen peroxide profiles
-    ! (Yuan and Shiller, 2001).
+    !! `io_fescav` mimics the impact of oxygen free radicals on iron binding; tuned to observed hydrogen peroxide profiles
+    !! [@yuan2001]
+    !!
     call get_param(param_file, "generic_COBALT", "io_fescav", cobalt%io_fescav, &
                    "scaling for weakened iron-ligand binding in high light", units="W m-2", default= 10.0)
-    ! Multiplies beta_fescav when feprime is above solubility limit defined by Liu and Millero (2002).  Tuned to
-    ! control the offshore propagation of coastal iron signals.
+    !! Multiplies beta_fescav when feprime is above solubility limit defined by Liu and Millero [-@liu2002].
+    !! Tuned to control the offshore propagation of coastal iron signals.
+    !!
     call get_param(param_file, "generic_COBALT", "fast_fescav_fac", cobalt%fast_fescav_fac, &
                    "multiplier for enhanced scavenging when free iron is above saturation",units="none",default= 2.0)
     ! Ligand binding strength set to produce strong binding and reasonable subsurface iron at low light, and allow most
@@ -1562,20 +1528,20 @@ contains
                    "low light ligand binding strength", units="(mol lig-1 kg)-1", default= 1.0e12)
     call get_param(param_file, "generic_COBALT", "kfe_eq_lig_hl", cobalt%kfe_eq_lig_hl, &
                    "high light ligand binding strength", units="(mol lig-1 kg)-1", default= 1.0e9)
-    !
-    !-----------------------------------------------------------------------
-    ! Sediments
-    !-----------------------------------------------------------------------
-    !
-    ! COBALT relies on a number of empirical/mechanistic parameterizations to simulate the transformation of material
-    ! that sinks to bottom sediments.  The details of these are provided in the COBALT documentation paper and in
-    ! Section 5 of the source/sink code below.  Relevant parameters are briefly described here.
-    !
+
+    !!### Sediments
+    !!
+    !! COBALT relies on a number of empirical/mechanistic parameterizations to simulate the transformation of material
+    !! that sinks to bottom sediments.  The details of these are provided in the COBALT documentation paper and in
+    !! Section 5 of [[generic_COBALT_update_from_source]].  Relevant parameters are briefly described here.
+    !!
     call get_param(param_file, "generic_COBALT", "bottom_thickness", cobalt%bottom_thickness, &
            "bottom ocean layer thickness for calculating tracer concentrations impacting benthic processes", &
            units="m", default= 1.0)
-    ! These parameters provide depth scales for ramping up benthic nutrient removal processes and an overall scaling
-    ! factor for burial.  They are generally used to calibrate nearshore sedimentary nutrient removal (see Section 5)
+    !! The parameters `z_burial`, `z_denit`, and `scale_burial`
+    !! provide depth scales for ramping up benthic nutrient removal processes and an overall scaling
+    !! factor for burial.  They are generally used to calibrate nearshore sedimentary nutrient removal.
+    !!
     call get_param(param_file, "generic_COBALT", "z_burial", cobalt%z_burial, &
            "depth scale for ramping up particulate organic burial", units="m", default=10.0)
     call get_param(param_file, "generic_COBALT", "z_denit", cobalt%z_denit, &
@@ -1605,7 +1571,8 @@ contains
     ! This assumes a dry density of 2.7 g cm-3, a porosity of 0.7 and molecular weight of 100 g CaCO3 mole-1
     call get_param(param_file, "generic_COBALT", "Co_cased", cobalt%Co_cased, &
                    "Calcite concentration for pure calcite sediment", units="mol m-3", default=8.1e3)
-    ! Flag that assumes no net calcite loss to sediments
+    !! Enabling `cased_steady` assumes no net calcite loss to sediments.
+    !!
     call get_param(param_file, "generic_COBALT", "cased_steady", cobalt%cased_steady, "cased_steady", default=.false.)
     ! Sedimentary iron inputs following (Dale, 2015, https://doi.org/10.1002/2014GB005017)
     ! max iron from sediment entered as micromol Fe m-2 day-1, converted to moles Fe m-2 sec-1 for model calculations
@@ -1616,9 +1583,10 @@ contains
     ! https://doi.org/10.1002/2013GL059059)
     call get_param(param_file, "generic_COBALT", "ffe_geotherm_ratio", cobalt%ffe_geotherm_ratio, &
                    "iron release per unit of geothermal heat",units="mol Fe m-2 s-1 (W m-2)-1", default= 2.0e-12)
-    ! fe_coast is effectively the fraction of the equivalent benthic iron flux that would have been generated by
-    ! adjacent organic matter flux/O2 conditions were it to encounter sediments, expressed per meter of the vertical
-    ! land face.  This can be useful in regions of steep topography where benthic sources are not resolved
+    !! `fe_coast` is effectively the fraction of the equivalent benthic iron flux that would have been generated by
+    !! adjacent organic matter flux/O2 conditions were it to encounter sediments, expressed per meter of the vertical
+    !! land face.  This can be useful in regions of steep topography where benthic sources are not resolved
+    !!
     call get_param(param_file, "generic_COBALT", "fe_coast", cobalt%fe_coast, "coastal iron flux parameter", &
                    units="m-1", default= 0.0 )
     !
@@ -1632,46 +1600,47 @@ contains
                    "nitrate release per kg of ice melt",units="mol N kg-1 ice melt", default= 2.0e-6)
     call get_param(param_file, "generic_COBALT", "jpo4_iceberg_ratio", cobalt%jpo4_iceberg_ratio, &
                    "phosphate release per kg of ice melt",units="mol P kg-1 ice melt", default= 1.1e-7)
-    !
-    !-----------------------------------------------------------------------
-    ! Dissolved Organic Material
-    !-----------------------------------------------------------------------
-    !
-    ! The decay scales for the decay of semi-refractory dissolved organic nitrogen and phosphorus are coarsely based on
-    ! Abell et al., (2000) Distribution of TOP, TON and TOC in the North Pacific subtropical gyre. Journal of Marine
-    ! Research, 58, 203-222 (https://elischolar.library.yale.edu/journal_of_marine_research/2349).  The semi-refractory
-    ! decay scales are not temperature dependent.  Units are entered in year-1 and converted to second-1 for model.
-    !
+
+    !!### Dissolved Organic Material
+    !!
+    !! The decay scales for the decay of semi-refractory dissolved organic nitrogen and phosphorus are coarsely based on
+    !! Abell et al. [-@abell2000]. The semi-refractory decay scales are not temperature dependent.
+    !! Units are entered in year-1 and converted to second-1 for the model.
+    !!
     call get_param(param_file, "generic_COBALT", "gamma_srdon", cobalt%gamma_srdon, &
                    "rate constant for converting semi-refractory DON to labile DON", units="years-1", default=0.1, &
                    scale=I_spery)
     call get_param(param_file, "generic_COBALT", "gamma_srdop", cobalt%gamma_srdop, &
                    "rate constant for converting semi-refractory DOP to labile DOP", units="years-1", default=0.25, &
                    scale=I_spery)
-    ! Semi-labile DON and DOP decays on monthly to seasonal timescales.  Note that this decay was made
-    ! temperature-dependent in COBALTv3, which makes the semi-labile pools more active in warmer waters
+    !! Semi-labile DON and DOP decays on monthly to seasonal timescales.  Note that this decay was made
+    !! temperature-dependent in COBALTv3, which makes the semi-labile pools more active in warmer waters.
+    !!
     call get_param(param_file, "generic_COBALT", "gamma_sldon", cobalt%gamma_sldon, &
                    "rate constant for converting semi-labile DON to labile DON at 0 deg. C", units="day-1", &
                    default=1.0/90.0, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "gamma_sldop", cobalt%gamma_sldop, &
                   "rate constant for converting semi-labile DOP to labile DOP at 0 deg. C", units="day-1", &
                   default=1.0/90.0, scale =I_sperd)
-    ! Background concentration of refractory DOC used for diagnostics that request and estimate of the total DOC
-    ! Changed default to 0 from 4.0e-5 because CMIP7 requested explicit pools only.  If you want to get a better
-    ! estimate of the total doc pool, a constant value of ~4.0e5 for the refractory pool could be added
+    !! `doc_background` sets the background concentration of refractory DOC used for
+    !! diagnostics that request an estimate of the total DOC.
+    !!@history
+    !! The default was changed from 4.0e-5 to 0 because CMIP7 requested explicit pools only.
+    !! For a better estimate of the total doc pool, a constant value of ~4.0e-5 for the refractory pool could be set.
+    !!@endhistory
+    !!
     call get_param(param_file, "generic_COBALT", "doc_background", cobalt%doc_background, &
                   "background refractory dissolved organic carbon concentration", units="moles kg-1", default=0.0)
-    !
-    !-----------------------------------------------------------------------
-    ! Nitrification / Anammox
-    !-----------------------------------------------------------------------
-    !
-    ! Nitrification as in Paulot et al., 2020 (https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2019MS002026)
-    ! Note: Values and functional form to be updated for ESM4.5 following the data compilation of Tang et al.,
-    ! (https://essd.copernicus.org/articles/15/5039/2023/essd-15-5039-2023.html)
-    !
-    ! Units for gamma_nitrif is dependent on the value of nitrif_b.
-    ! E.g., when nitrif_b = 2, the units for gamma_nitrif are mol N kg-1 day-1, but when nitrif_b = 1, they are day-1 only.
+
+    !!### Nitrification / Anammox
+    !!
+    !! Nitrification follows Paulot et al. [-@paulot2020].
+    !!@note
+    !! Values and functional form to be updated for ESM4.5 following the data compilation of Tang et al. [-@tang2023].
+    !!@endnote
+    !! The units for `gamma_nitrif` are dependent on the value of `nitrif_b`.
+    !! E.g., when `nitrif_b = 2`, the units for `gamma_nitrif` are mol N kg-1 day-1, but when `nitrif_b = 1`, they are day-1 only.
+    !!
     call get_param(param_file, "generic_COBALT", "gamma_nitrif", cobalt%gamma_nitrif, "nitrification rate constant", &
                    units="day-1 (mol N kg-1)-(nitrif_b-1)", default= 3.5e6/(30.0*sperd))
     call get_param(param_file, "generic_COBALT", "knh3_nitrif", cobalt%k_nh3_nitrif, "nitrification half-saturation", &
@@ -1684,9 +1653,12 @@ contains
                    "Minimum oxygen level for nitrification", units="mol O2 kg-1", default=0.01e-6)
     call get_param(param_file, "generic_COBALT", "nitrif_b", cobalt%nitrif_b, &
                    "Ammonium exponent for nitrification", units="unitless", default=2.0)
-    ! Anammox parameterization developed for ESM4.5.  This relatively new process is turned off in the default CEFI
-    ! configuration by setting the rate constant to 0.  To activate, set this constant to 0.07 day-1.  Translated to
-    ! sec-1 by the model
+
+    !! `gamma_nh4amx`, `o2_max_amx`, and `k_no3_amx` control the anammox parameterization developed for ESM4.5.
+    !! This relatively new process is turned off in the default CEFI configurations by setting
+    !! the rate constant `gamma_nh4amx` to 0.  To activate, set this constant to 0.07 day-1.
+    !! Values are translated from day-1 to sec-1 by the model.
+    !!
     call get_param(param_file, "generic_COBALT", "gamma_nh4amx", cobalt%gamma_nh4amx, "annamox rate constant", &
                    units="day-1", default=0.0, scale=I_sperd)
     call get_param(param_file, "generic_COBALT", "o2_max_amx", cobalt%o2_max_amx, &
@@ -4476,7 +4448,7 @@ contains
           cobalt%jprod_ndet(i,j,k) = cobalt%jprod_ndet(i,j,k) + cobalt%hp_phi_det*cobalt%hp_jingest_n(i,j,k)
           cobalt%jprod_pdet(i,j,k) = cobalt%jprod_pdet(i,j,k) + cobalt%hp_phi_det*cobalt%hp_jingest_p(i,j,k)
        endif
-       
+
        ! A portion of egestion is released into dissolved organic nitrogen and phosphorus pools. Total egestion:
        ! N: hp_phi_det + hp_phi_ldon + hp_phi_sldon + hp_phi_srdon = 0.35
        ! P: hp_phi_det + hp_phi_ldop + hp_phi_sldop + hp_phi_srdop = 0.35
@@ -4770,9 +4742,9 @@ contains
 
     !!### 4.4: Remineralization of nitrogen, phosphorus and iron detritus
     !!
-    !! Remineralization is handled following Laufkotter et al. [-@laufkotter2017], which combines a "mineral protection/ballasting"
+    !! Remineralization is handled following Laufkötter et al. [-@laufkotter2017], which combines a "mineral protection/ballasting"
     !! scheme [@armstrong2002; @klaas2002] with temperature and oxygen dependence calibrated to
-    !! a global database of sediment trap profiles.  As described in Laufkotter, remineralization under aerobic
+    !! a global database of sediment trap profiles.  As described in Laufkötter, remineralization under aerobic
     !! conditions was ramped up over a depth scale of 50m. This prevents excessive recycling in warm surface waters and
     !! is attributed to the colonization of the particles as they traverse the euphotic zone.
     !!
@@ -4947,7 +4919,7 @@ contains
     !!
     !! Nutrient inputs associated with icebergs/frozen runoff.  This is currently entered in the top grid cell.  The
     !! parameters `jfe_iceberg_ratio`, `jno3_iceberg_ratio` and `jpo4_iceberg_ratio` are the ratios of nutrient input
-    !! per kg of runoff.  For iron, values can be set within the broad ranges discussed in Laufkotter et al. [-@laufkotter2018].
+    !! per kg of runoff.  For iron, values can be set within the broad ranges discussed in Laufkötter et al. [-@laufkotter2018].
     !! While inputs are currently entered at the ocean surface, they have been defined within a 3D array to allow
     !! eventual consideration of depth-dependent inputs.
     !!
@@ -6975,13 +6947,10 @@ contains
 
        !!###     CO2
        !!
-
-       !---------------------------------------------------------------------
-       !!  Compute the Schmidt number of CO2 in seawater using the
-       !!  formulation presented by Wanninkhof [-@wanninkhof1992].
-       !!  2018/01/17 jgj  update Schmidt number for CO2 to use
-       !!  Wanninkhof, Limnol. Oceanogr: Methods, 12, 2014, 351-362
-       !---------------------------------------------------------------------
+       !! The Schmidt number of CO2 in seawater is computed using the
+       !! formulation presented by Wanninkhof [-@wanninkhof1992] if `as_param_cobalt` is set
+       !! to `W92`, or Wanninkhof [-@wanninkhof2014] if set to `W14` or `gfdl_cmip6`.
+       !!
        if (trim(as_param_cobalt) == 'W92') then
          co2_sc_no(i,j) = cobalt%a1_co2 + ST*(cobalt%a2_co2 + ST*(cobalt%a3_co2 + ST*cobalt%a4_co2)) * &
                           grid_tmask(i,j,1)
@@ -7015,14 +6984,13 @@ contains
        !!
        !! `o2_saturation` is defined for \(T_{freezing} \le T \le 40\,^{\circ}\mathrm{C}\) and
        !! \(0 \le S \le 42\) permil.
-       ! 2015/05/15  jgj ESM2.6 has values of 60+ in Red Sea - impose
-       ! bounds on salinity to keep it in 0-42 range
-       !
+       !!@history
+       !! 2015/05/15  jgj ESM2.6 has values of 60+ in Red Sea - impose
+       !! bounds on salinity to keep it in 0-42 range
+       !!@endhistory
+       !!
        ! check value: T = 10 deg C, S = 35 permil,
        !              o2_saturation = 0.282015 mol m-3
-       !---------------------------------------------------------------------
-       !
-       ! jgj 2015/05/14 impose temperature and salinity bounds for o2sat
        sal = min(42.0,max(0.0,sal))
        tt = 298.15 - min(40.0,max(0.0,ST))
        tk = 273.15 + min(40.0,max(0.0,ST))
@@ -7038,9 +7006,8 @@ contains
             (cobalt%b_0 + cobalt%b_1*ts + cobalt%b_2*ts2 + cobalt%b_3*ts3 + cobalt%c_0*sal)*sal)
 
        !!  Compute the Schmidt number of O2 in seawater using the
-       !!  formulation proposed by Keeling et al. [-@keeling1998].
-       !!  2018/01/17 jgj  update Schmidt number for O2 to use
-       !!  Wanninkhof, Limnol. Oceanogr: Methods, 12, 2014, 351-362
+       !!  formulation proposed by Keeling et al. [-@keeling1998] if `as_param_cobalt` is set
+       !! to `W92`, or Wanninkhof [-@wanninkhof2014] if set to `W14` or `gfdl_cmip6`.
        !!
        !
        ! In 'ocmip2_generic' atmos_ocean_fluxes.F90 coupler formulation,
