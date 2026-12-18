@@ -1,4 +1,7 @@
 module g_tracer_utils
+!! display: public
+!!     protected
+!!     private
 !! author: Niki Zadeh
 !! g_tracer_utils module consists of core utility subroutines
 !! to be used by all generic tracer modules.
@@ -47,8 +50,10 @@ module g_tracer_utils
      integer :: index
     !! A unique index (for the possible future "array implementation")
 
-     character(len=fm_string_len) :: name, longname, alias, package_name
-    !! Tracer name, descriptive name, package that instantiates it
+     character(len=fm_string_len) :: name !! Tracer name
+     character(len=fm_string_len) :: longname !! Descriptive name of tracer
+     character(len=fm_string_len) :: alias !! Alias name of tracer
+     character(len=fm_string_len) :: package_name !! Package that instantiates this tracer
 
      character(len=fm_string_len) :: diag_name, standard_name, diag_field_units
      real :: diag_field_scaling_factor = 1.0
@@ -69,7 +74,7 @@ module g_tracer_utils
     !! Units of measurement for its field and its flux
 
      real, pointer, dimension(:,:,:,:):: field  => NULL()
-    !! Tracer concentration field in space (and time)
+    !! Tracer concentration field in space (and time).
     !! MOM keeps the prognostic tracer fields at 3 time levels, hence 4D.
 
      real, pointer,      dimension(:,:,:,:):: field4d_ptr => NULL()
@@ -155,10 +160,10 @@ module g_tracer_utils
 
      logical :: requires_restart = .true.
      character(len=fm_string_len) :: src_file, src_var_name, src_var_unit, src_var_gridspec
-    !! Tracer source: filename, type, var name, units, record, gridfile
+    !! Tracer source: filename, var name, units, gridfile
      character(len=fm_string_len) :: obc_src_file_name,obc_src_field_name
-     real    :: obc_lfac_in = 1.
-     real    :: obc_lfac_out= 1.
+     real    :: obc_lfac_in = 1. !! Inverse multiplier for OBC inflow reservoir length scale.
+     real    :: obc_lfac_out= 1. !! Inverse multiplier for OBC outflow reservoir length scale.
      logical :: obc_has = .true.
      integer :: src_var_record
      logical :: requires_src_info = .false.
@@ -355,8 +360,8 @@ contains
     !! and a `call g_tracer_end_param_list(package_name)`
 
     character(len=fm_string_len), intent(in) :: package_name
-      !! Name of the package adding parameters.
-      !! For example, the COBALT model uses `generic_cobalt`.
+    !! Name of the package adding parameters.
+    !! For example, the COBALT model uses `generic_cobalt`.
     character(len=fm_string_len), parameter  :: sub_name = 'g_tracer_start_param_list'
     character(len=fm_string_len) :: list_path
     integer                      :: list_index
@@ -382,8 +387,8 @@ contains
     !! and a `call g_tracer_end_param_list(package_name)`
 
     character(len=fm_string_len) :: package_name
-      !! Name of the package adding parameters.
-      !! For example, the COBALT model uses `generic_cobalt`.
+    !! Name of the package adding parameters.
+    !! For example, the COBALT model uses `generic_cobalt`.
 
   end subroutine g_tracer_end_param_list
 
@@ -391,13 +396,13 @@ contains
     !! Overload interface [[g_tracer_add_param(interface)]] for real parameter
 
     character(len=*), intent(in)  :: name
-      !! Parameter name to look up in field table
+    !! Parameter name to look up in field table
     real,             intent(in)  :: value
-      !! Default parameter value if not found in field table
+    !! Default parameter value if not found in field table
     real,             intent(out) :: var
-      !! Parameter value returned to caller
+    !! Parameter value returned to caller
     logical,          optional, intent(in)    :: do_not_log
-      !! If present and true, no stdout for parameter
+    !! If present and true, no stdout for parameter
 
     real :: x
     integer :: stdoutunit
@@ -431,13 +436,13 @@ contains
     !! Overload interface [[g_tracer_add_param(interface)]] for logical parameter
 
     character(len=*), intent(in)  :: name
-      !! Parameter name to look up in field table
+    !! Parameter name to look up in field table
     logical,          intent(in)  :: value
-      !! Default parameter value if not found in field table
+    !! Default parameter value if not found in field table
     logical,          intent(out) :: var
-      !! Parameter value returned to caller
+    !! Parameter value returned to caller
     logical,          optional, intent(in)    :: do_not_log
-      !! If present and true, no stdout for parameter
+    !! If present and true, no stdout for parameter
 
     logical :: x
     integer :: stdoutunit
@@ -476,13 +481,13 @@ contains
     !! Overload interface [[g_tracer_add_param(interface)]] for integer parameter
 
     character(len=*), intent(in)  :: name
-      !! Parameter name to look up in field table
+    !! Parameter name to look up in field table
     integer,          intent(in)  :: value
-      !! Default parameter value if not found in field table
+    !! Default parameter value if not found in field table
     integer,          intent(out) :: var
-      !! Parameter value returned to caller
+    !! Parameter value returned to caller
     logical,          optional, intent(in)    :: do_not_log
-      !! If present and true, no stdout for parameter
+    !! If present and true, no stdout for parameter
 
     real :: x
     integer :: stdoutunit
@@ -567,27 +572,27 @@ contains
     logical,            intent(in) :: prog !! .true. for prognostic tracer , .false. for diagnostic tracer.
     real,               intent(in), optional :: const_init_value !! Initial value of concenteration if constant.
     real,               intent(in), optional :: init_value
-    real,               intent(in), optional :: sink_rate !! Sinking rate if non-zero.
     logical,            intent(in), optional :: flux_gas !! .true. if there is gas flux exchange with atmos.
+    character(len=*),   intent(in), optional :: flux_gas_name !! Name of the atmospheric tracer to exchange flux with (if `flux_gas=.true.`).
     logical,            intent(in), optional :: flux_runoff !! .true. if there is runoff flux.
     logical,            intent(in), optional :: flux_wetdep !! .true. if there is a wet deposition flux.
     logical,            intent(in), optional :: flux_drydep !! .true. if there is a dry deposition flux.
+    real,               intent(in), optional :: flux_gas_molwt  !! Molecular weight of gas (g/mol).
+    real, dimension(:), intent(in), optional :: flux_gas_param !! Aray of parameters for gas flux (refer to documentation for subroutine `aof_set_coupler_flux()`).
+    real, dimension(:), intent(in), optional :: flux_param !! Aray of parameters for non-gas flux (refer to documentation for subroutine `aof_set_coupler_flux()`).
     logical,            intent(in), optional :: flux_bottom !! .true. if there is a bottom flux.
     logical,            intent(in), optional :: btm_reservoir !! .true. if there is a bottom reservoir.
     logical,            intent(in), optional :: move_vertical !! .true. if there is active vertical movement
     logical,            intent(in), optional :: diff_vertical !! .true. if there is random active vertical movement.
-    real,               intent(in), optional :: flux_gas_molwt  !! Molecular weight of gas (g/mol).
-    real, dimension(:), intent(in), optional :: flux_gas_param !! Aray of parameters for gas flux (refer to documentation for subroutine `aof_set_coupler_flux()`).
-    real, dimension(:), intent(in), optional :: flux_param !! Aray of parameters for non-gas flux (refer to documentation for subroutine `aof_set_coupler_flux()`).
-    character(len=*),   intent(in), optional :: flux_gas_name !! Name of the atmospheric tracer to exchange flux with (if `flux_gas=.true.`).
-    character(len=*),   intent(in), optional :: implementation
-    character(len=*),   intent(in), optional :: flux_gas_type
+    real,               intent(in), optional :: sink_rate !! Sinking rate if non-zero.
     character(len=*),   intent(in), optional :: flux_gas_restart_file
+    character(len=*),   intent(in), optional :: flux_gas_type
     logical,            intent(in), optional :: requires_src_info
     character(len=*),   intent(in), optional :: standard_name
     character(len=*),   intent(in), optional :: diag_name
     character(len=*),   intent(in), optional :: diag_field_units
     real,               intent(in), optional :: diag_field_scaling_factor
+    character(len=*),   intent(in), optional :: implementation
 
     !
     !       Local parameters
@@ -1169,7 +1174,7 @@ contains
   subroutine g_tracer_coupler_get(g_tracer_list,IOB_struc, weight, model_time)
     !! Get coupler values only for tracers that have allocated arrays for the fluxes.
     !! Uses coupler_util subroutine `extract_coupler_values()` to get the coupler values
-    !!  for fluxes to be exchanged with Ice for the requested fluxes only.
+    !! for fluxes to be exchanged with Ice for the requested fluxes only.
     type(g_tracer_type),          pointer :: g_tracer_list, g_tracer !! Pointer to the head of the generic tracer list.
     type(coupler_2d_bc_type),    intent(in) :: IOB_struc !! The coupler flux IOB structure.
     real,               optional,intent(in) :: weight
@@ -1450,7 +1455,7 @@ contains
   end subroutine g_tracer_set_files
 
   subroutine g_tracer_get_4D(g_tracer_list,name,member,array_ptr)
-    !! !Overload interface [[g_tracer_get_pointer(interface)]] for 4D fields.
+    !! Overload interface [[g_tracer_get_pointer(interface)]] for 4D fields.
     character(len=*),         intent(in) :: name
     character(len=*),         intent(in) :: member
     type(g_tracer_type),    pointer    :: g_tracer_list, g_tracer
@@ -1742,7 +1747,7 @@ contains
   end subroutine g_tracer_get_real
 
   subroutine g_tracer_get_string(g_tracer_list,name,member,string)
-    ! Overload interface [[g_tracer_get_values(interface)]] for string members.
+    !! Overload interface [[g_tracer_get_values(interface)]] for string members.
     character(len=*),         intent(in) :: name
     character(len=*),         intent(in) :: member
     type(g_tracer_type),    pointer    :: g_tracer_list, g_tracer
@@ -1785,18 +1790,18 @@ contains
   subroutine g_tracer_set_2D(g_tracer_list,name,member,array,isd,jsd,weight)
     !! Overload interface [[g_tracer_set_values(interface)]] for 2D fields
     type(g_tracer_type),      pointer    :: g_tracer_list
-      !! Pointer to the head of the generic tracer list.
+    !! Pointer to the head of the generic tracer list.
     character(len=*),         intent(in) :: name
-      !! Name of the particular tracer.
+    !! Name of the particular tracer.
     character(len=*),         intent(in) :: member
-      !! String associated with the member array, one of the following:
-      !! 'alpha', 'csurf', 'sc_no', 'stf', 'stf_gas', 'deltap', 'kw', 'btf',
-      !! 'btm_reservoir', 'trunoff', 'runoff_tracer_flux', 'drydep', 'wetdep'.
-      !! So the result of this call is `tracer%name = array` for the tracer called `name`
-    integer,                   intent(in) :: isd,jsd
-      !! Lower bound of the domain for argument `array`
+    !! String associated with the member array, one of the following:
+    !! 'alpha', 'csurf', 'sc_no', 'stf', 'stf_gas', 'deltap', 'kw', 'btf',
+    !! 'btm_reservoir', 'trunoff', 'runoff_tracer_flux', 'drydep', 'wetdep'.
+    !! So the result of this call is `tracer%name = array` for the tracer called `name`
     real, dimension(isd:,jsd:),intent(in) :: array
-      !! Set the tracer field to this array.
+    !! Set the tracer field to this array.
+    integer,                   intent(in) :: isd,jsd
+    !! Lower bound of the domain for argument `array`
     real, optional            ,intent(in) :: weight
 
     type(g_tracer_type),      pointer    :: g_tracer
@@ -1865,18 +1870,18 @@ contains
   subroutine g_tracer_set_3D(g_tracer_list,name,member,array,isd,jsd,ntau)
     !! Overload interface [[g_tracer_set_values(interface)]] for 3D fields
     type(g_tracer_type),      pointer    :: g_tracer_list
-      !! Pointer to the head of the generic tracer list.
+    !! Pointer to the head of the generic tracer list.
     character(len=*),         intent(in) :: name
-      !! Name of the particular tracer.
+    !! Name of the particular tracer.
     character(len=*),         intent(in) :: member
-      !! String associated with the member array, one of the following:
-      !! 'vmove', 'vdiff', 'vdiffuse_impl', 'vdiffusec_impl', 'boundary_forcing_tend'.
-    integer,                  intent(in) :: isd,jsd
-      !! Lower bound of the domain for argument `array`
-    integer, optional,        intent(in) :: ntau
-      !! Optional time index
+    !! String associated with the member array, one of the following:
+    !! 'vmove', 'vdiff', 'vdiffuse_impl', 'vdiffusec_impl', 'boundary_forcing_tend'.
     real, dimension(isd:,jsd:,:), intent(in)       :: array
-      !! Set the tracer field to this array.
+    !! Set the tracer field to this array.
+    integer,                  intent(in) :: isd,jsd
+    !! Lower bound of the domain for argument `array`
+    integer, optional,        intent(in) :: ntau
+    !! Optional time index
 
     integer :: tau
     type(g_tracer_type),      pointer    :: g_tracer
@@ -1926,16 +1931,16 @@ contains
   subroutine g_tracer_set_4D(g_tracer_list,name,member,array,isd,jsd)
     !! Overload interface [[g_tracer_set_values(interface)]] for 4D fields
     type(g_tracer_type),      pointer    :: g_tracer_list
-      !! Pointer to the head of the generic tracer list.
+    !! Pointer to the head of the generic tracer list.
     character(len=*),         intent(in) :: name
-      !! Name of the particular tracer.
+    !! Name of the particular tracer.
     character(len=*),         intent(in) :: member
-      !! String associated with the member array, one of the following:
-      !! 'field'.
-    integer,                  intent(in) :: isd,jsd
-      !! Lower bound of the domain for argument `array`
+    !! String associated with the member array, one of the following:
+    !! 'field'.
     real, dimension(isd:,jsd:,:,:), intent(in)       :: array
-      !! Set the tracer field to this array.
+    !! Set the tracer field to this array.
+    integer,                  intent(in) :: isd,jsd
+    !! Lower bound of the domain for argument `array`
 
     type(g_tracer_type),      pointer    :: g_tracer
     character(len=fm_string_len), parameter :: sub_name = 'g_tracer_set_4D'
@@ -1966,16 +1971,16 @@ contains
   subroutine g_tracer_set_real(g_tracer_list,name,member,value)
     !! Overload interface [[g_tracer_set_values(interface)]] for 1D fields
     type(g_tracer_type),      pointer    :: g_tracer_list
-      !! Pointer to the head of the generic tracer list.
+    !! Pointer to the head of the generic tracer list.
     character(len=*),         intent(in) :: name
-      !! Name of the particular tracer.
+    !! Name of the particular tracer.
     character(len=*),         intent(in) :: member
-      !! String associated with the member array, one of the following:
-      !! 'field', 'tendency', 'alpha', 'csurf', 'sc_no', 'stf', 'stf_gas', 'deltap',
-      !! 'kw', 'btf', 'btm_reservoir', 'trunoff', 'runoff_tracer_flux', 'sink_rate'.
-      !! So the result of this call is `tracer%name = value` for the tracer called `name`
+    !! String associated with the member array, one of the following:
+    !! 'field', 'tendency', 'alpha', 'csurf', 'sc_no', 'stf', 'stf_gas', 'deltap',
+    !! 'kw', 'btf', 'btm_reservoir', 'trunoff', 'runoff_tracer_flux', 'sink_rate'.
+    !! So the result of this call is `tracer%name = value` for the tracer called `name`
     real,                     intent(in) :: value
-      !! Set the tracer field to this value.
+    !! Set the tracer field to this value.
 
     type(g_tracer_type),      pointer    :: g_tracer
 
@@ -2102,46 +2107,11 @@ contains
 
   end subroutine g_tracer_set_pointer_3D
 
-  !The following does not compile:
-  !error #6406: Conflicting attributes or multiple declaration of name.   [FIELD]
-  !  pointer(ptr,field)
-  !----------------^
-
-!  subroutine set_cray_pointer_field(field,array,ilb,jlb)
-!    real, dimension(:,:,:,:), intent(inout)     ::  field
-!    integer,                        intent(in) :: ilb,jlb
-!    real, dimension(ilb:,jlb:,:), target, intent(in) :: array
-!
-!    pointer(ptr,field)
-!
-!    ptr = LOC(array)
-!
-!  end subroutine set_cray_pointer_field
-
-
-  ! <SUBROUTINE NAME="g_tracer_find">
-  !  <OVERVIEW>
-  !   Get the pointer for the named tracer node
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call g_tracer_find(g_tracer,name)
-  !  </TEMPLATE>
-  !  <IN/OUT NAME="g_tracer" TYPE="type(g_tracer_type),    pointer">
-  !   Head of the generic tracer list.
-  !   Upon return this will be a pointer to the tracer node called name or NULL if not found
-  !  </IN/OUT>
-  !  <IN NAME="name" TYPE="character(len=*)">
-  !   Name of a tracer node
-  !  </IN>
-  ! </SUBROUTINE>
-
-
   subroutine g_tracer_find(g_tracer,name)
-    character(len=*),         intent(in) :: name
-    type(g_tracer_type),    pointer    :: g_tracer
+    !! Get the pointer for the named tracer node.
+    type(g_tracer_type),    pointer    :: g_tracer !! Head of the generic tracer list.
+    !! Upon return this will be a pointer to the tracer node called name or NULL if not found
+    character(len=*),         intent(in) :: name !! Name of a tracer.
 
     character(len=fm_string_len), parameter :: sub_name = 'g_tracer_find'
 
@@ -2281,52 +2251,6 @@ contains
     return
 
   end subroutine g_tracer_column_int
-
-
-!#######################################################################
-  ! <SUBROUTINE NAME="g_tracer_flux_at_depth">
-  !  <OVERVIEW>
-  !   Calculate the column interval for a given variable
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Calculate the column interval for a given variable
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call g_tracer_flux_at_depth(depth, ilb, jlb, var, dzt, k_level, frac, initialized, flux, caller)
-  !  </TEMPLATE>
-  !  <IN NAME="depth" TYPE="real">
-  !   Depth over which to integrate
-  !  </IN>
-  !  <IN NAME="ilb" TYPE="integer">
-  !   Lower bound of 1st dimension of arrays
-  !  </IN>
-  !  <IN NAME="jlb" TYPE="integer">
-  !   Lower bound of 2nd dimension of arrays
-  !  </IN>
-  !  <IN NAME="var" TYPE="real(:,:,:)">
-  !   Variable to integrate
-  !  </IN>
-  !  <IN NAME="dzt" TYPE="real(:,:,:)">
-  !   Layer thicknesses
-  !  </IN>
-  !  <INOUT NAME="k_level" TYPE="real(:,:)">
-  !   Work array: array of k level for each grid point at which depth occurs (may be used in future calls)
-  !  </INOUT>
-  !  <INOUT NAME="frac" TYPE="real(:,:)">
-  !   Work array: fraction of level at which depth occurs (may be used in future calls)
-  !  </INOUT>
-  !  <INOUT NAME="initialized" TYPE="logical">
-  !   True if the arrays have been initialized from a previous call, set to true in subroutine.
-  !   If true, then the work arrays can be used in subsequent calls for the same depth to save some
-  !   computation. Care should be taken that if iniitialized is set to true that the same depth range is used.
-  !  </INOUT>
-  !  <OUT NAME="flux" TYPE="real(:,:)">
-  !   Flux at specified depth
-  !  </OUT>
-  !  <IN NAME="caller" TYPE="character(len=*), optional">
-  !   string indicating caller of this routine, for traceback
-  !  </IN>
-  ! </SUBROUTINE>
 
   subroutine g_tracer_flux_at_depth(depth, ilb, jlb, var, dzt, k_level, frac, initialized, flux, caller)
     !! Calculate the flux at a specified depth for a given variable.
@@ -2791,7 +2715,7 @@ contains
     !! fully implicit upwind advection scheme.
     !!
     !! This subroutine implements a modified version of the classic `tridag` algorithm
-    !! from Numerical Recipes [@press1992] (see `tridiag_solver_Press_et_al` for comparison).
+    !! from Numerical Recipes [@press1992] (see [[tridiag_solver_Press_et_al]] for comparison).
     !! The original algorithm exactly solves the tridiagonal system of equations
     !! below for vector \(u\) given the vector \(r\) and coefficients \(a_k\), \(b_k\), \(c_k\):
     !!
@@ -3037,6 +2961,13 @@ contains
    subroutine tridiag_solver_Press_et_al(a,b,c,r,u,n)
     !! Solves a tridiagonal system of equations using the `tridag` algorithm from
     !! Numerical Recipes [@press1992, section 2.4].
+    !!
+    !! This subroutine solves a tridiagonal linear system of the form
+    !!
+    !! $$ a_i u_{i-1} + b_i u_i + c_i u_{i+1} = r_i, \qquad i = 1, \ldots, n $$
+    !!
+    !! where \(a\), \(b\), and \(c\) are the sub-diagonal, diagonal, and super-diagonal elements,
+    !! \(r\) is the right-hand side, and \(u\) is the solution vector.
 
    integer, intent(in) :: n !! Number of equations
    real,    intent(in) :: a(n) !! Sub-diagonal coefficients (`a(1)` unused)
@@ -3046,13 +2977,7 @@ contains
    real,    intent(inout) :: u(n) !! Solution vector (input ignored, output overwritten)
    real    :: bet,gam(n)
    integer :: k
-    !!
-    !! This subroutine solves a tridiagonal linear system of the form
-    !!
-    !! $$ a_i u_{i-1} + b_i u_i + c_i u_{i+1} = r_i, \qquad i = 1, \ldots, n $$
-    !!
-    !! where \(a\), \(b\), and \(c\) are the sub-diagonal, diagonal, and super-diagonal elements,
-    !! \(r\) is the right-hand side, and \(u\) is the solution vector.
+
 
    bet=b(1)
    u(1)=r(1)/bet
@@ -3076,8 +3001,8 @@ contains
     CHARACTER(len=*), INTENT(in) :: longname, units
     REAL, OPTIONAL, INTENT(in) :: missing_value
     integer, optional, intent(in) :: Z_diag
-    CHARACTER(len=*), optional, INTENT(in) :: Zname, Zlongname, Zunits
     real, optional, pointer :: field_ptr(:,:,:)
+    CHARACTER(len=*), optional, INTENT(in) :: Zname, Zlongname, Zunits
 
 
     type(g_diag_type), pointer :: g_diag => NULL()
@@ -3116,8 +3041,8 @@ contains
 
 
   subroutine g_tracer_print_info(g_tracer_list, verbosity)
-    type(g_tracer_type),    pointer    :: g_tracer_list ! A pointer to the start of the generic tracer list
-    integer,      optional, intent(in) :: verbosity     ! A 0-9 integer indicating a level of verbosity.
+    type(g_tracer_type),    pointer    :: g_tracer_list !! A pointer to the start of the generic tracer list
+    integer,      optional, intent(in) :: verbosity     !! A 0-9 integer indicating a level of verbosity.
     type(g_tracer_type),    pointer    :: g_tracer
     integer :: num_prog, num_diag
     integer :: verbose
@@ -3334,15 +3259,14 @@ contains
     integer :: g_register_diag_field !! An integer handle for a diagnostic array.
     character(len=*), intent(in) :: module_name !! Name of this module, usually "ocean_model" or "ice_shelf_model"
     character(len=*), intent(in) :: field_name !! Name of the diagnostic field.
-    type(time_type),intent(in)  :: init_time !! Time at which a field is first available?
-    type(g_diag_ctrl),optional, pointer :: diag_CS
     integer,          optional, intent(in) :: axes(:)
+    type(time_type),intent(in)  :: init_time !! Time at which a field is first available?
     character(len=*), optional, intent(in) :: long_name !! Long name of a field.
     character(len=*), optional, intent(in) :: units !! Units of a field.
-    character(len=*), optional, intent(in) :: standard_name !! Standardized name associated with a field.
     real,             optional, intent(in) :: missing_value !! A value that indicates missing values.
     real,             optional, intent(in) :: range(2) !! Valid range of a variable (not used in MOM?)
     logical,          optional, intent(in) :: mask_variant !! If true a logical mask must be provided with post_data calls (not used in MOM?)
+    character(len=*), optional, intent(in) :: standard_name !! Standardized name associated with a field.
     logical,          optional, intent(in) :: verbose !! If true, FMS is verbose (not used in MOM?)
     logical,          optional, intent(in) :: do_not_log ! If true, do not log something (not used in MOM?)
     character(len=*), optional, intent(out):: err_msg !! String into which an error message might be placed (not used in MOM?)
@@ -3358,6 +3282,7 @@ contains
     character(len=*), optional, intent(in) :: x_cell_method !! Specifies the cell method for the x-direction. Use '' have no method.
     character(len=*), optional, intent(in) :: y_cell_method !! Specifies the cell method for the y-direction. Use '' have no method.
     character(len=*), optional, intent(in) :: v_cell_method !! Specifies the cell method for the vertical direction. Use '' have no method.
+    type(g_diag_ctrl),optional, pointer :: diag_CS
     ! Local variables
     character(len=fm_string_len), parameter :: sub_name = 'g_register_diag_field'
 
@@ -3528,9 +3453,8 @@ contains
 
   END FUNCTION g_send_data_3d
 
- !> This returns .true. if the current PE is the root PE.
 function is_root_pe()
-  ! This returns .true. if the current PE is the root PE.
+  !! This returns .true. if the current PE is the root PE.
   logical :: is_root_pe
   is_root_pe = .false.
   if (mpp_pe() == mpp_root_pe()) is_root_pe = .true.
