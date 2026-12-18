@@ -427,6 +427,7 @@ module cobalt_types
                                                !    as is the case with MOM6  THERMO_SPANS_COUPLING option
           do_fnso4red_sed,  &     ! Simulate O2 deficit and alkalinity flux from implied sedimentary sulfate reduction
           do_fastsinking,   &     ! Enable fast-sinking N and P detritus from higher trophic level predators
+          do_sm_btf,        &     ! Small phytoplankton sink (sink_max_Sm > 0), so their bottom flux tracers exist
           cased_steady,     &     ! steady state approximation for cased
           recalculate_carbon, &   ! true means C system is resolved for diagnostic
           tracer_debug, &
