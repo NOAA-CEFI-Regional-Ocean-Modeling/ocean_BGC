@@ -116,7 +116,6 @@ module generic_tracer
   public generic_tracer_register_diag
   public generic_tracer_source
   public generic_tracer_update_from_bottom
-  public generic_tracer_coupler_get
   public generic_tracer_coupler_set
   public generic_tracer_coupler_zero
   public generic_tracer_end
@@ -355,53 +354,6 @@ contains
     if(do_generic_CFC) call generic_CFC_register_diag(diag_list)
 
   end subroutine generic_tracer_register_diag
-
-  ! <SUBROUTINE NAME="generic_tracer_coupler_get">
-  !  <OVERVIEW>
-  !   Get coupler values
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Calls the corresponding generic_X_update_from_coupler routine for each package X.
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call generic_tracer_coupler_get(IOB_struc) 
-  !  </TEMPLATE>
-  !  <IN NAME="IOB_struc" TYPE="type(coupler_2d_bc_type)">
-  !   Ice Ocean Boundary flux structure
-  !  </IN>
-  ! </SUBROUTINE>
-
-  subroutine generic_tracer_coupler_get(IOB_struc)
-    type(coupler_2d_bc_type), intent(in)    :: IOB_struc
-
-    character(len=fm_string_len), parameter :: sub_name = 'generic_tracer_coupler_get'
-
-    if(.NOT. do_generic_tracer) return
-
-    !All generic tracers
-    !Update tracer boundary values (%stf and %triver) from coupler fluxes foreach tracer in the prog_tracer_list
-    call g_tracer_coupler_get(tracer_list,IOB_struc)
-
-    !Specific tracers
-    !    if(do_generic_blres)  call generic_age_update_from_coupler(tracer_list) !Nothing to do for mixed layer tracer
-
-    !    if(do_generic_age)    call generic_blres_update_from_coupler(tracer_list) !Nothing to do for age
-
-    !    if(do_generic_argon)    call generic_argon_update_from_coupler(tracer_list) !Nothing to do for argon
-
-    !    if(do_generic_CFC)    call generic_CFC_update_from_coupler(tracer_list) !Nothing to do for CFC
-
-    !    if(do_generic_SF6)    call generic_SF6_update_from_coupler(tracer_list) !Nothing to do for SF6
-
-!    if(do_generic_TOPAZ)  call generic_TOPAZ_update_from_coupler(tracer_list)
-
-    if(do_generic_BLING)  call generic_BLING_update_from_coupler(tracer_list)
-
-!    if(do_generic_miniBLING)  call generic_miniBLING_update_from_coupler(tracer_list)
-
-    if(do_generic_COBALT)  call generic_COBALT_update_from_coupler(tracer_list)
-
-  end subroutine generic_tracer_coupler_get
 
   subroutine  generic_tracer_coupler_accumulate(IOB_struc, weight, model_time)
     type(coupler_2d_bc_type), intent(in)    :: IOB_struc
