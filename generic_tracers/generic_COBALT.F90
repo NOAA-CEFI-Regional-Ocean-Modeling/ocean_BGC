@@ -104,7 +104,6 @@ module generic_COBALT
   use g_tracer_utils, only : g_tracer_add,g_tracer_add_param, g_tracer_set_files
   use g_tracer_utils, only : g_tracer_set_values,g_tracer_get_pointer
   use g_tracer_utils, only : g_tracer_get_common,g_tracer_set_common
-  use g_tracer_utils, only : g_tracer_coupler_set,g_tracer_coupler_get
   use g_tracer_utils, only : g_tracer_get_values
   use g_tracer_utils, only : g_diag_type
   use g_tracer_utils, only : register_diag_field=>g_register_diag_field

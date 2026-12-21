@@ -43,7 +43,7 @@ module generic_tracer
 
   use g_tracer_utils, only : g_tracer_type, g_tracer_init, g_diag_type
   use g_tracer_utils, only : g_tracer_get_common, g_tracer_set_common, g_tracer_is_prog
-  use g_tracer_utils, only : g_tracer_coupler_set,g_tracer_coupler_get, g_tracer_register_diag
+  use g_tracer_utils, only : g_tracer_coupler_set, g_tracer_register_diag
   use g_tracer_utils, only : g_tracer_vertdiff_G, g_tracer_get_next     
   use g_tracer_utils, only : g_tracer_print_info, g_tracer_vertfill
   use g_tracer_utils, only : g_tracer_coupler_accumulate
