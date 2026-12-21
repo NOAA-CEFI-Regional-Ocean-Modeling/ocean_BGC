@@ -2604,26 +2604,6 @@ contains
 
   end subroutine g_tracer_send_diag
 
-  subroutine g_tracer_traverse(g_tracer_list)
-    type(g_tracer_type),    pointer    :: g_tracer_list, g_tracer
-
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_traverse'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-
-    !Go through the list of tracers
-    do
-       !do nothing
-       !traverse the linked list till hit NULL
-       if(.NOT. associated(g_tracer%next)) exit
-       g_tracer => g_tracer%next
-    enddo
-
-  end subroutine g_tracer_traverse
-
   subroutine g_tracer_get_alias(g_tracer,string)
     type(g_tracer_type),    pointer    :: g_tracer
     character(len=*),        intent(out) :: string
