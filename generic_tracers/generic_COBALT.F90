@@ -104,9 +104,8 @@ module generic_COBALT
   use g_tracer_utils, only : g_tracer_add,g_tracer_add_param, g_tracer_set_files
   use g_tracer_utils, only : g_tracer_set_values,g_tracer_get_pointer
   use g_tracer_utils, only : g_tracer_get_common,g_tracer_set_common
-  use g_tracer_utils, only : g_tracer_coupler_set,g_tracer_coupler_get
   use g_tracer_utils, only : g_tracer_get_values
-  use g_tracer_utils, only : g_diag_type, g_diag_field_add
+  use g_tracer_utils, only : g_diag_type
   use g_tracer_utils, only : register_diag_field=>g_register_diag_field
   use g_tracer_utils, only : g_send_data, is_root_pe
   use g_tracer_utils, only : g_tracer_is_prog, g_tracer_vertfill, g_tracer_get_next
@@ -131,7 +130,6 @@ module generic_COBALT
   public generic_COBALT_register
   public generic_COBALT_init
   public generic_COBALT_register_diag
-  public generic_COBALT_update_from_coupler
   public generic_COBALT_update_from_source
   public generic_COBALT_update_from_bottom
   public generic_COBALT_set_boundary_values
@@ -2628,29 +2626,6 @@ contains
          prog       = .false.              )
 
   end subroutine user_add_tracers
-
-  subroutine generic_COBALT_update_from_coupler(tracer_list)
-    !! Modify the values obtained from the coupler if necessary.
-    !!   Some tracer fields need to be modified after values are obtained from the coupler.
-    !!   This subroutine is the place for specific tracer manipulations.
-    type(g_tracer_type), pointer :: tracer_list !! Pointer to the head of generic tracer list.
-
-    character(len=fm_string_len), parameter :: sub_name = 'generic_COBALT_update_from_copler'
-
-    real, dimension(:,:)  ,pointer    :: stf_alk,dry_no3,wet_no3
-
-    !
-    ! NO3 has deposition, river flux, and negative deposition contribution to alkalinity
-    !
-    call g_tracer_get_pointer(tracer_list,'no3','drydep',dry_no3)
-    call g_tracer_get_pointer(tracer_list,'no3','wetdep',wet_no3)
-
-    call g_tracer_get_pointer(tracer_list,'alk','stf',stf_alk)
-
-    stf_alk = stf_alk - dry_no3 - wet_no3 ! update 'tracer%stf' thru pointer
-
-    return
-  end subroutine generic_COBALT_update_from_coupler
 
   subroutine generic_COBALT_update_from_bottom(tracer_list, dt, tau, model_time,Temp, Salt, rho_dzt, dzt, ilb, jlb)
     !!   Set values of bottom fluxes and reservoirs

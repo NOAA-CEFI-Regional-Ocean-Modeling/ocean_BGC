@@ -229,7 +229,6 @@ module g_tracer_utils
   public :: g_tracer_add
   public :: g_tracer_init
   public :: g_tracer_flux_init
-  public :: g_tracer_column_int
   public :: g_tracer_flux_at_depth
   public :: g_tracer_add_param
   public :: g_tracer_set_values
@@ -242,7 +241,6 @@ module g_tracer_utils
   public :: g_tracer_coupler_set
   public :: g_tracer_coupler_get
   public :: g_tracer_send_diag
-  public :: g_tracer_get_name
   public :: g_tracer_get_alias
   public :: g_tracer_get_next
   public :: g_tracer_register_diag
@@ -252,11 +250,8 @@ module g_tracer_utils
   public :: g_tracer_start_param_list
   public :: g_tracer_end_param_list
   public :: g_diag_type
-  public :: g_diag_field_add
-  public :: g_tracer_set_pointer
   public :: g_tracer_print_info
   public :: g_tracer_coupler_accumulate
-  public :: g_tracer_get_src_info
   public :: g_register_diag_field
   public :: g_send_data
   public :: g_tracer_get_obc_segment_props
@@ -289,11 +284,6 @@ module g_tracer_utils
     module procedure g_tracer_add_param_integer
     module procedure g_tracer_add_param_string
   end interface
-
-  interface g_tracer_set_pointer
-    module procedure g_tracer_set_pointer_3d
-    module procedure g_tracer_set_pointer_4d
-  end interface g_tracer_set_pointer
 
   INTERFACE g_send_data
      MODULE PROCEDURE g_send_data_0d
@@ -2031,77 +2021,6 @@ contains
 
   end subroutine g_tracer_set_real
 
-  subroutine g_tracer_set_pointer_4D(g_tracer_list,name,member,array,ilb,jlb)
-    character(len=*),               intent(in) :: name
-    character(len=*),               intent(in) :: member
-    type(g_tracer_type),            pointer    :: g_tracer_list, g_tracer
-    integer,                        intent(in) :: ilb,jlb
-    real, dimension(ilb:,jlb:,:,:), target, intent(in) :: array
-
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_set_pointer_4D'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-
-    !Find the node which has name=name
-    call g_tracer_find(g_tracer,name)
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list with name="//trim(name))
-
-    select case(member)
-    case ('field')
-       if (associated(g_tracer%field )) then
-          call mpp_error(NOTE, trim(sub_name) // ": Deallocating generic tracer "//trim(name)//" % "//trim(member))
-          deallocate( g_tracer%field )
-       endif
-       g_tracer%field  => array
-    case default
-       call mpp_error(FATAL, trim(sub_name)//": Not a supported operation for member variable: "//trim(name)//" % "//trim(member))
-    end select
-
-  end subroutine g_tracer_set_pointer_4D
-
-  subroutine g_tracer_set_pointer_3D(g_tracer_list,name,member,array,ilb,jlb)
-    character(len=*),               intent(in) :: name
-    character(len=*),               intent(in) :: member
-    type(g_tracer_type),            pointer    :: g_tracer_list, g_tracer
-    integer,                        intent(in) :: ilb,jlb
-    real, dimension(ilb:,jlb:,:), target, intent(in) :: array
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_set_pointer_3D'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-
-    !Find the node which has name=name
-    call g_tracer_find(g_tracer,name)
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list with name="//trim(name))
-
-    select case(member)
-    case ('tendency')
-       if (associated( g_tracer%tendency )) then
-          call mpp_error(NOTE, trim(sub_name) // ": Deallocating generic tracer "//trim(name)//" % "//trim(member))
-          deallocate( g_tracer%tendency )
-       endif
-       g_tracer%tendency  => array
-    case ('field')
-       if (associated( g_tracer%field )) then
-          call mpp_error(NOTE, trim(sub_name) // ": Deallocating generic tracer "//trim(name)//" % "//trim(member))
-          deallocate( g_tracer%field )
-       endif
-       g_tracer%field3d_ptr  => array
-!       call set_cray_pointer_field(g_tracer%field,array,ilb,jlb)
-
-    case default
-       call mpp_error(FATAL, trim(sub_name)//": Not a supported operation for member variable: "//trim(name)//" % "//trim(member))
-    end select
-
-  end subroutine g_tracer_set_pointer_3D
-
   !The following does not compile:
   !error #6406: Conflicting attributes or multiple declaration of name.   [FIELD]
   !  pointer(ptr,field)
@@ -2161,127 +2080,6 @@ contains
        g_tracer => g_tracer%next
     enddo
   end subroutine g_tracer_find
-
-  subroutine g_tracer_column_int(depth, ilb, jlb, var, dzt, rho_dzt, rd, k_level, integral, caller)
-    !! Calculate the column integral for a given variable.
-    real,                         intent(in)            :: depth !! Depth over which to integrate.
-    integer,                      intent(in)            :: ilb !! Lower bound of 1st dimension of arrays.
-    integer,                      intent(in)            :: jlb !! Lower bound of 2nd dimension of arrays.
-    real, dimension(ilb:,jlb:,:), intent(in)            :: var !! Variable to integrate.
-    real, dimension(ilb:,jlb:,:), intent(in)            :: dzt !! Layer thickness (m).
-    real, dimension(ilb:,jlb:,:), intent(in)            :: rho_dzt !! Layer mass per unit area (kg m-2).
-    real, dimension(ilb:,jlb:,:), intent(inout)         :: rd
-    !! Work array: `rho_dzt` to be multiplied by `var` to do the integral (may be used in subsequent calls).
-    integer,                      intent(inout)         :: k_level
-    !! k level for maximum depth to perform the integral, if 0 then calculate `rd` array (may be used in subsequent calls).
-    !! If set greater than 0, then the work array can be used in subsequent calls for the same depth to save some
-    !! computation. Care should be taken that if `k_level` is set greater than 0 that the same depth range is used.
-    real, dimension(ilb:,jlb:),   intent(out)           :: integral !! Resulting integral of var over depth.
-    character(len=*),             intent(in), optional  :: caller !! String indicating caller of this routine, for traceback.
-
-!-----------------------------------------------------------------------
-!     local parameters
-
-    character(len=fm_string_len), parameter     :: sub_name = 'g_tracer_column_int'
-
-    character(len=256)                          :: caller_str
-    character(len=256)                          :: error_header
-    character(len=256)                          :: warn_header
-    character(len=256)                          :: note_header
-    integer                                     :: isc
-    integer                                     :: iec
-    integer                                     :: jsc
-    integer                                     :: jec
-    integer                                     :: isd
-    integer                                     :: ied
-    integer                                     :: jsd
-    integer                                     :: jed
-    integer                                     :: nk
-    integer                                     :: ntau
-    real,    dimension(:,:,:), pointer          :: grid_tmask
-    integer                                     :: i
-    integer                                     :: j
-    integer                                     :: k
-    logical                                     :: continue_calc
-    real, dimension(:,:), allocatable           :: depth_x
-
-    !  Set up the headers for stdout messages.
-
-    if (present(caller)) then
-      caller_str = trim(mod_name) // '(' // trim(sub_name) // ')[' // trim(caller) // ']'
-    else
-      caller_str = trim(mod_name) // '(' // trim(sub_name) // ')[]'
-    endif
-    error_header = '==> Error from '   // trim(caller_str) // ':'
-    warn_header =  '==> Warning from ' // trim(caller_str) // ':'
-    note_header =  '==> Note from '    // trim(caller_str) // ':'
-
-    !
-    ! Check the depth
-    !
-
-    if (depth .le. 0.0) then
-      call mpp_error(FATAL, trim(error_header) // ' Depth <= 0,0')
-    endif
-
-    !  Set up the module if not already done
-
-    call g_tracer_get_common(isc, iec, jsc, jec, isd, ied, jsd, jed, nk, ntau,  &
-         grid_tmask = grid_tmask)
-
-    !
-    ! Check the k_level
-    !
-
-    if (k_level .gt. nk) then
-      call mpp_error(FATAL, trim(error_header) // ' k_level > nk')
-    endif
-
-    !
-    !   Calculate the integral
-    !
-
-    if (k_level .le. 0) then  !{
-      allocate (depth_x(isd:ied,jsd:jed))
-      depth_x(:,:) = depth
-      rd(:,:,:) = 0.0
-      do k = 1, nk  !}
-        continue_calc = .false.
-        do j = jsc, jec  !{
-          do i = isc, iec  !{
-            if (grid_tmask(i,j,k) .gt. 0.5 .and. depth_x(i,j) .gt. 0.0) then  !{
-              k_level = k
-              if (depth_x(i,j) .gt. dzt(i,j,k)) then  !{
-                continue_calc = .true.
-                rd(i,j,k) = rho_dzt(i,j,k)
-                depth_x(i,j) = depth_x(i,j) - dzt(i,j,k)
-              else  !}{
-                rd(i,j,k) = depth_x(i,j) / dzt(i,j,k) * rho_dzt(i,j,k)
-                depth_x(i,j) = 0.0
-              endif  !}
-            endif  !}
-          enddo  !} i
-        enddo  !} j
-        if (.not. continue_calc) then
-          exit
-        endif
-      enddo  !} k
-      deallocate (depth_x)
-    endif  !}
-
-    integral(:,:) = 0.0
-    do k = 1, k_level  !}
-      do j = jsc, jec  !{
-        do i = isc, iec  !{
-          integral(i,j) = integral(i,j) + var(i,j,k) * rd(i,j,k)
-        enddo  !} i
-      enddo  !} j
-    enddo  !} k
-
-    return
-
-  end subroutine g_tracer_column_int
-
 
 !#######################################################################
   ! <SUBROUTINE NAME="g_tracer_flux_at_depth">
@@ -2605,38 +2403,6 @@ contains
     enddo
 
   end subroutine g_tracer_send_diag
-
-  subroutine g_tracer_traverse(g_tracer_list)
-    type(g_tracer_type),    pointer    :: g_tracer_list, g_tracer
-
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_traverse'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-
-    !Go through the list of tracers
-    do
-       !do nothing
-       !traverse the linked list till hit NULL
-       if(.NOT. associated(g_tracer%next)) exit
-       g_tracer => g_tracer%next
-    enddo
-
-  end subroutine g_tracer_traverse
-
-  subroutine g_tracer_get_name(g_tracer,string)
-    !! Get the name of a particular tracer Node
-    type(g_tracer_type),    pointer    :: g_tracer !! Pointer to tracer node.
-    character(len=*),        intent(out) :: string !! Name of the tracer upon return.
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_get_name'
-
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    string=g_tracer%name
-  end subroutine g_tracer_get_name
 
   subroutine g_tracer_get_alias(g_tracer,string)
     type(g_tracer_type),    pointer    :: g_tracer
@@ -3066,55 +2832,6 @@ contains
    enddo
  end subroutine tridiag_solver_Press_et_al
 
-  subroutine g_diag_field_add(node_ptr, diag_id, package_name, name, axes, init_time, longname, units, &
-                            missing_value, Z_diag, field_ptr, Zname, Zlongname, Zunits)
-    type(g_diag_type), pointer :: node_ptr
-    integer, intent(inout) :: diag_id
-    CHARACTER(len=*), INTENT(in) :: package_name, name
-    INTEGER, INTENT(in) :: axes(:)
-    TYPE(time_type), INTENT(in) :: init_time
-    CHARACTER(len=*), INTENT(in) :: longname, units
-    REAL, OPTIONAL, INTENT(in) :: missing_value
-    integer, optional, intent(in) :: Z_diag
-    CHARACTER(len=*), optional, INTENT(in) :: Zname, Zlongname, Zunits
-    real, optional, pointer :: field_ptr(:,:,:)
-
-
-    type(g_diag_type), pointer :: g_diag => NULL()
-
-    !diag register with the original name
-    diag_id = g_register_diag_field(package_name, name, axes, init_time, longname,units, missing_value = missing_value)
-
-    !===================================================================
-    !Add this diagnostics to the list that is going to be used later (by GOLD)
-    !===================================================================
-    allocate(g_diag)
-
-    g_diag%diag_id = diag_id
-    g_diag%name         = trim(name)
-    g_diag%longname     = trim(longname)
-    g_diag%units        = trim(units)
-    g_diag%package_name = trim(package_name)
-    g_diag%axes         = axes
-    g_diag%init_time    = init_time
-    g_diag%missing_value= missing_value
-    !Is this a Z diag?
-    if(present(Z_diag))    g_diag%Z_diag       = Z_diag
-    if(present(field_ptr)) g_diag%field_ptr    => field_ptr
-    if(present(Zname))     g_diag%name         = trim(Zname)
-    if(present(Zlongname)) g_diag%longname     = trim(Zlongname)
-    if(present(Zunits))    g_diag%units        = trim(Zunits)
-
-
-    !===================================================================
-    !Reversed Linked List implementation! Make this new node to be the head of the list.
-    !===================================================================
-
-    g_diag%next => node_ptr
-    node_ptr => g_diag
-  end subroutine g_diag_field_add
-
-
   subroutine g_tracer_print_info(g_tracer_list, verbosity)
     type(g_tracer_type),    pointer    :: g_tracer_list ! A pointer to the start of the generic tracer list
     integer,      optional, intent(in) :: verbosity     ! A 0-9 integer indicating a level of verbosity.
@@ -3271,35 +2988,6 @@ contains
     endif
 
   end subroutine g_tracer_print_info
-
-  subroutine g_tracer_get_src_info(g_tracer_list,name,src_file, src_var_name, src_var_unit, src_var_gridspec,&
-                                   src_var_record, src_var_valid_min, src_var_valid_max)
-    type(g_tracer_type),      pointer    :: g_tracer_list,g_tracer
-    character(len=*),         intent(in) :: name
-    character(len=*),         intent(out):: src_file, src_var_name, src_var_unit, src_var_gridspec
-    integer,                  intent(out):: src_var_record
-    real,                     intent(out):: src_var_valid_min, src_var_valid_max
-
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_get_src_info'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-    !Find the node which has name=name
-    call g_tracer_find(g_tracer,name)
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list with name="//trim(name))
-
-    src_file = g_tracer%src_file
-    src_var_name = g_tracer%src_var_name
-    src_var_unit = g_tracer%src_var_unit
-    src_var_gridspec = g_tracer%src_var_gridspec
-    src_var_record = g_tracer%src_var_record
-    src_var_valid_min = g_tracer%src_var_valid_min
-    src_var_valid_max = g_tracer%src_var_valid_max
-
-  end subroutine g_tracer_get_src_info
 
   subroutine g_tracer_get_obc_segment_props(g_tracer_list, name, obc_has, src_file, src_var_name,lfac_in,lfac_out)
     type(g_tracer_type),      pointer    :: g_tracer_list,g_tracer

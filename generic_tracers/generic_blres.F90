@@ -30,7 +30,6 @@ module generic_blres
   use g_tracer_utils, only : g_tracer_type,g_tracer_start_param_list,g_tracer_end_param_list
   use g_tracer_utils, only : g_tracer_add,g_tracer_add_param, g_tracer_set_files
   use g_tracer_utils, only : g_tracer_set_values,g_tracer_get_pointer,g_tracer_get_common
-  use g_tracer_utils, only : g_tracer_coupler_set,g_tracer_coupler_get
   use g_tracer_utils, only : g_tracer_send_diag, g_tracer_get_values  
 
 
@@ -42,7 +41,6 @@ module generic_blres
   public do_generic_blres
   public generic_blres_register
   public generic_blres_init
-  public generic_blres_update_from_coupler
   public generic_blres_update_from_source
   public generic_blres_set_boundary_values
   public generic_blres_end
@@ -229,31 +227,6 @@ write (stdlogunit, generic_blres_nml)
 
 
   end subroutine user_add_tracers
-
-  ! <SUBROUTINE NAME="generic_blres_update_from_coupler">
-  !  <OVERVIEW>
-  !   Modify the values obtained from the coupler if necessary.
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Currently an empty stub for ages.
-  !   Some tracer fields need to be modified after values are obtained from the coupler.
-  !   This subroutine is the place for specific tracer manipulations.
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call generic_blres_update_from_coupler(tracer_list) 
-  !  </TEMPLATE>
-  !  <IN NAME="tracer_list" TYPE="type(g_tracer_type), pointer">
-  !   Pointer to the head of generic tracer list.
-  !  </IN>
-  ! </SUBROUTINE>
-  subroutine generic_blres_update_from_coupler(tracer_list)
-    type(g_tracer_type), pointer :: tracer_list
-    character(len=fm_string_len), parameter :: sub_name = 'generic_blres_update_from_coupler'
-    !
-    !Nothing specific to be done for mixed layer residence tracers
-    !
-    return
-  end subroutine generic_blres_update_from_coupler
 
   ! <SUBROUTINE NAME="generic_blres_update_from_source">
   !  <OVERVIEW>

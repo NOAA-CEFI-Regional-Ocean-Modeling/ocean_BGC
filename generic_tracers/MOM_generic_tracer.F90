@@ -16,14 +16,14 @@ module MOM_generic_tracer
 ! ### These imports should not reach into FMS directly ###
 use field_manager_mod, only: fm_string_len
 
-use generic_tracer, only: generic_tracer_register, generic_tracer_get_diag_list
+use generic_tracer, only: generic_tracer_register
 use generic_tracer, only: generic_tracer_init, generic_tracer_source, generic_tracer_register_diag
-use generic_tracer, only: generic_tracer_coupler_get, generic_tracer_coupler_set
+use generic_tracer, only: generic_tracer_coupler_set
 use generic_tracer, only: generic_tracer_end, generic_tracer_get_list, do_generic_tracer
 use generic_tracer, only: generic_tracer_update_from_bottom,generic_tracer_vertdiff_G
 use generic_tracer, only: generic_tracer_coupler_accumulate
 
-use g_tracer_utils,   only: g_tracer_get_name,g_tracer_set_values,g_tracer_set_common,g_tracer_get_common
+use g_tracer_utils,   only: g_tracer_set_values,g_tracer_set_common,g_tracer_get_common
 use g_tracer_utils,   only: g_tracer_get_next,g_tracer_type,g_tracer_is_prog,g_tracer_flux_init
 use g_tracer_utils,   only: g_tracer_send_diag,g_tracer_get_values
 use g_tracer_utils,   only: g_tracer_get_pointer,g_tracer_get_alias,g_tracer_set_csdiag
@@ -713,12 +713,6 @@ subroutine MOM_generic_tracer_column_physics(h_old, h_new, ea, eb, fluxes, Hml, 
 
   !
   !Extract the tracer surface fields from coupler and update tracer fields from sources
-  !
-  !call generic_tracer_coupler_get(fluxes%tr_fluxes)
-  !Niki: This is moved out to ocean_model_MOM.F90 because if dt_therm>dt_cpld we need to average
-  !      the fluxes without coming into this subroutine.
-  !      MOM5 has to modified to conform.
-
   !
   !Add contribution of river to surface flux
   !

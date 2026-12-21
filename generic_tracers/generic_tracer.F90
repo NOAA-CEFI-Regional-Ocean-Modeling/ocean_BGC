@@ -43,7 +43,7 @@ module generic_tracer
 
   use g_tracer_utils, only : g_tracer_type, g_tracer_init, g_diag_type
   use g_tracer_utils, only : g_tracer_get_common, g_tracer_set_common, g_tracer_is_prog
-  use g_tracer_utils, only : g_tracer_coupler_set,g_tracer_coupler_get, g_tracer_register_diag
+  use g_tracer_utils, only : g_tracer_coupler_set, g_tracer_register_diag
   use g_tracer_utils, only : g_tracer_vertdiff_G, g_tracer_get_next     
   use g_tracer_utils, only : g_tracer_print_info, g_tracer_vertfill
   use g_tracer_utils, only : g_tracer_coupler_accumulate
@@ -54,25 +54,25 @@ module generic_tracer
   use generic_abiotic, only : as_param_abiotic
 
   use generic_age,    only : generic_age_register
-  use generic_age,    only : generic_age_init, generic_age_update_from_source,generic_age_update_from_coupler
+  use generic_age,    only : generic_age_init, generic_age_update_from_source
   use generic_age,    only : generic_age_set_boundary_values, generic_age_end, do_generic_age
 
   use generic_blres, only : generic_blres_register
-  use generic_blres, only : generic_blres_init, generic_blres_update_from_source,generic_blres_update_from_coupler
+  use generic_blres, only : generic_blres_init, generic_blres_update_from_source
   use generic_blres, only : generic_blres_set_boundary_values, generic_blres_end, do_generic_blres
 
   use generic_argon,    only : generic_argon_register
-  use generic_argon,    only : generic_argon_init, generic_argon_update_from_source,generic_argon_update_from_coupler
+  use generic_argon,    only : generic_argon_init, generic_argon_update_from_source
   use generic_argon,    only : generic_argon_set_boundary_values, generic_argon_end, do_generic_argon
 
   use generic_CFC,    only : generic_CFC_register
-  use generic_CFC,    only : generic_CFC_init, generic_CFC_update_from_source,generic_CFC_update_from_coupler
+  use generic_CFC,    only : generic_CFC_init, generic_CFC_update_from_source
   use generic_CFC,    only : generic_CFC_set_boundary_values, generic_CFC_end, do_generic_CFC
   use generic_CFC,    only : generic_CFC_register_diag
   use generic_CFC, only : as_param_cfc
 
   use generic_SF6,    only : generic_SF6_register
-  use generic_SF6,    only : generic_SF6_init, generic_SF6_update_from_source,generic_SF6_update_from_coupler
+  use generic_SF6,    only : generic_SF6_init, generic_SF6_update_from_source
   use generic_SF6,    only : generic_SF6_set_boundary_values, generic_SF6_end, do_generic_SF6
   use generic_SF6,    only : generic_SF6_register_diag
   use generic_SF6, only : as_param_sf6
@@ -89,7 +89,7 @@ module generic_tracer
 
   use generic_BLING,  only : generic_BLING_register
   use generic_BLING,  only : generic_BLING_init, generic_BLING_update_from_source,generic_BLING_register_diag
-  use generic_BLING,  only : generic_BLING_update_from_bottom,generic_BLING_update_from_coupler
+  use generic_BLING,  only : generic_BLING_update_from_bottom
   use generic_BLING,  only : generic_BLING_set_boundary_values, generic_BLING_end, do_generic_BLING
   use generic_BLING, only : as_param_bling
 
@@ -101,7 +101,7 @@ module generic_tracer
 
   use generic_COBALT,  only : generic_COBALT_register
   use generic_COBALT,  only : generic_COBALT_init, generic_COBALT_update_from_source,generic_COBALT_register_diag
-  use generic_COBALT,  only : generic_COBALT_update_from_bottom,generic_COBALT_update_from_coupler
+  use generic_COBALT,  only : generic_COBALT_update_from_bottom
   use generic_COBALT,  only : generic_COBALT_set_boundary_values, generic_COBALT_end, do_generic_COBALT
   use generic_COBALT,  only : as_param_cobalt
 
@@ -116,14 +116,11 @@ module generic_tracer
   public generic_tracer_register_diag
   public generic_tracer_source
   public generic_tracer_update_from_bottom
-  public generic_tracer_coupler_get
   public generic_tracer_coupler_set
-  public generic_tracer_coupler_zero
   public generic_tracer_end
   public generic_tracer_get_list
   public do_generic_tracer
   public generic_tracer_vertdiff_G
-  public generic_tracer_get_diag_list
   public generic_tracer_coupler_accumulate
 
   !Linked Lists of all prog and diag tracers in this module
@@ -355,53 +352,6 @@ contains
     if(do_generic_CFC) call generic_CFC_register_diag(diag_list)
 
   end subroutine generic_tracer_register_diag
-
-  ! <SUBROUTINE NAME="generic_tracer_coupler_get">
-  !  <OVERVIEW>
-  !   Get coupler values
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Calls the corresponding generic_X_update_from_coupler routine for each package X.
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call generic_tracer_coupler_get(IOB_struc) 
-  !  </TEMPLATE>
-  !  <IN NAME="IOB_struc" TYPE="type(coupler_2d_bc_type)">
-  !   Ice Ocean Boundary flux structure
-  !  </IN>
-  ! </SUBROUTINE>
-
-  subroutine generic_tracer_coupler_get(IOB_struc)
-    type(coupler_2d_bc_type), intent(in)    :: IOB_struc
-
-    character(len=fm_string_len), parameter :: sub_name = 'generic_tracer_coupler_get'
-
-    if(.NOT. do_generic_tracer) return
-
-    !All generic tracers
-    !Update tracer boundary values (%stf and %triver) from coupler fluxes foreach tracer in the prog_tracer_list
-    call g_tracer_coupler_get(tracer_list,IOB_struc)
-
-    !Specific tracers
-    !    if(do_generic_blres)  call generic_age_update_from_coupler(tracer_list) !Nothing to do for mixed layer tracer
-
-    !    if(do_generic_age)    call generic_blres_update_from_coupler(tracer_list) !Nothing to do for age
-
-    !    if(do_generic_argon)    call generic_argon_update_from_coupler(tracer_list) !Nothing to do for argon
-
-    !    if(do_generic_CFC)    call generic_CFC_update_from_coupler(tracer_list) !Nothing to do for CFC
-
-    !    if(do_generic_SF6)    call generic_SF6_update_from_coupler(tracer_list) !Nothing to do for SF6
-
-!    if(do_generic_TOPAZ)  call generic_TOPAZ_update_from_coupler(tracer_list)
-
-    if(do_generic_BLING)  call generic_BLING_update_from_coupler(tracer_list)
-
-!    if(do_generic_miniBLING)  call generic_miniBLING_update_from_coupler(tracer_list)
-
-    if(do_generic_COBALT)  call generic_COBALT_update_from_coupler(tracer_list)
-
-  end subroutine generic_tracer_coupler_get
 
   subroutine  generic_tracer_coupler_accumulate(IOB_struc, weight, model_time)
     type(coupler_2d_bc_type), intent(in)    :: IOB_struc
@@ -709,26 +659,6 @@ contains
 
   end subroutine generic_tracer_coupler_set
 
-  ! <SUBROUTINE NAME="generic_tracer_coupler_zero">
-  !  <OVERVIEW>
-  !   Zero out the coupler values for each tracer
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Set the coupler arrays for ALL generic tracers to 0
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call 
-  !  </TEMPLATE>
-  !  <IN NAME="IOB_struc" TYPE="type(coupler_2d_bc_type)">
-  !   Ice Ocean Boundary flux structure
-  !  </IN>
-  ! </SUBROUTINE>
-  subroutine generic_tracer_coupler_zero(IOB_struc)
-    type(coupler_2d_bc_type), intent(inout) :: IOB_struc
-    !Generic tracer coupler values are not accumulative. No need to set them to zero
-!    call g_tracer_coupler_set(tracer_list,IOB_struc,value=0.0)
-  end subroutine generic_tracer_coupler_zero
-
   ! <SUBROUTINE NAME="generic_tracer_end">
   !  <OVERVIEW>
   !   End this module by calling the corresponding generic_X_end for each package X.
@@ -774,10 +704,5 @@ contains
     type(g_tracer_type),    pointer    :: list
     list => tracer_list
   end subroutine generic_tracer_get_list
-
-  subroutine generic_tracer_get_diag_list(list)
-    type(g_diag_type),    pointer    :: list
-    list => diag_list
-  end subroutine generic_tracer_get_diag_list
 
 end module generic_tracer
