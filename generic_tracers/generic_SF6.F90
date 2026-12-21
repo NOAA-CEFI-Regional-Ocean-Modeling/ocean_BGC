@@ -45,7 +45,7 @@ module generic_SF6
   use g_tracer_utils, only : g_tracer_coupler_set,g_tracer_coupler_get
   use g_tracer_utils, only : g_tracer_send_diag, g_tracer_get_values  
 
-  use g_tracer_utils, only : g_diag_type, g_diag_field_add
+  use g_tracer_utils, only : g_diag_type
   use g_tracer_utils, only : register_diag_field=>g_register_diag_field
   use g_tracer_utils, only : g_send_data, is_root_pe
 

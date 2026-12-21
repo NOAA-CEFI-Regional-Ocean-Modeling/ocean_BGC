@@ -252,7 +252,6 @@ module g_tracer_utils
   public :: g_tracer_start_param_list
   public :: g_tracer_end_param_list
   public :: g_diag_type
-  public :: g_diag_field_add
   public :: g_tracer_set_pointer
   public :: g_tracer_print_info
   public :: g_tracer_coupler_accumulate
@@ -3065,55 +3064,6 @@ contains
       u(k)=u(k)-gam(k+1)*u(k+1)
    enddo
  end subroutine tridiag_solver_Press_et_al
-
-  subroutine g_diag_field_add(node_ptr, diag_id, package_name, name, axes, init_time, longname, units, &
-                            missing_value, Z_diag, field_ptr, Zname, Zlongname, Zunits)
-    type(g_diag_type), pointer :: node_ptr
-    integer, intent(inout) :: diag_id
-    CHARACTER(len=*), INTENT(in) :: package_name, name
-    INTEGER, INTENT(in) :: axes(:)
-    TYPE(time_type), INTENT(in) :: init_time
-    CHARACTER(len=*), INTENT(in) :: longname, units
-    REAL, OPTIONAL, INTENT(in) :: missing_value
-    integer, optional, intent(in) :: Z_diag
-    CHARACTER(len=*), optional, INTENT(in) :: Zname, Zlongname, Zunits
-    real, optional, pointer :: field_ptr(:,:,:)
-
-
-    type(g_diag_type), pointer :: g_diag => NULL()
-
-    !diag register with the original name
-    diag_id = g_register_diag_field(package_name, name, axes, init_time, longname,units, missing_value = missing_value)
-
-    !===================================================================
-    !Add this diagnostics to the list that is going to be used later (by GOLD)
-    !===================================================================
-    allocate(g_diag)
-
-    g_diag%diag_id = diag_id
-    g_diag%name         = trim(name)
-    g_diag%longname     = trim(longname)
-    g_diag%units        = trim(units)
-    g_diag%package_name = trim(package_name)
-    g_diag%axes         = axes
-    g_diag%init_time    = init_time
-    g_diag%missing_value= missing_value
-    !Is this a Z diag?
-    if(present(Z_diag))    g_diag%Z_diag       = Z_diag
-    if(present(field_ptr)) g_diag%field_ptr    => field_ptr
-    if(present(Zname))     g_diag%name         = trim(Zname)
-    if(present(Zlongname)) g_diag%longname     = trim(Zlongname)
-    if(present(Zunits))    g_diag%units        = trim(Zunits)
-
-
-    !===================================================================
-    !Reversed Linked List implementation! Make this new node to be the head of the list.
-    !===================================================================
-
-    g_diag%next => node_ptr
-    node_ptr => g_diag
-  end subroutine g_diag_field_add
-
 
   subroutine g_tracer_print_info(g_tracer_list, verbosity)
     type(g_tracer_type),    pointer    :: g_tracer_list ! A pointer to the start of the generic tracer list
