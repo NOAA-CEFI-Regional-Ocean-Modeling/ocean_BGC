@@ -250,7 +250,6 @@ module g_tracer_utils
   public :: g_tracer_start_param_list
   public :: g_tracer_end_param_list
   public :: g_diag_type
-  public :: g_tracer_set_pointer
   public :: g_tracer_print_info
   public :: g_tracer_coupler_accumulate
   public :: g_register_diag_field
@@ -285,11 +284,6 @@ module g_tracer_utils
     module procedure g_tracer_add_param_integer
     module procedure g_tracer_add_param_string
   end interface
-
-  interface g_tracer_set_pointer
-    module procedure g_tracer_set_pointer_3d
-    module procedure g_tracer_set_pointer_4d
-  end interface g_tracer_set_pointer
 
   INTERFACE g_send_data
      MODULE PROCEDURE g_send_data_0d
@@ -2026,77 +2020,6 @@ contains
     end select
 
   end subroutine g_tracer_set_real
-
-  subroutine g_tracer_set_pointer_4D(g_tracer_list,name,member,array,ilb,jlb)
-    character(len=*),               intent(in) :: name
-    character(len=*),               intent(in) :: member
-    type(g_tracer_type),            pointer    :: g_tracer_list, g_tracer
-    integer,                        intent(in) :: ilb,jlb
-    real, dimension(ilb:,jlb:,:,:), target, intent(in) :: array
-
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_set_pointer_4D'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-
-    !Find the node which has name=name
-    call g_tracer_find(g_tracer,name)
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list with name="//trim(name))
-
-    select case(member)
-    case ('field')
-       if (associated(g_tracer%field )) then
-          call mpp_error(NOTE, trim(sub_name) // ": Deallocating generic tracer "//trim(name)//" % "//trim(member))
-          deallocate( g_tracer%field )
-       endif
-       g_tracer%field  => array
-    case default
-       call mpp_error(FATAL, trim(sub_name)//": Not a supported operation for member variable: "//trim(name)//" % "//trim(member))
-    end select
-
-  end subroutine g_tracer_set_pointer_4D
-
-  subroutine g_tracer_set_pointer_3D(g_tracer_list,name,member,array,ilb,jlb)
-    character(len=*),               intent(in) :: name
-    character(len=*),               intent(in) :: member
-    type(g_tracer_type),            pointer    :: g_tracer_list, g_tracer
-    integer,                        intent(in) :: ilb,jlb
-    real, dimension(ilb:,jlb:,:), target, intent(in) :: array
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_set_pointer_3D'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-
-    !Find the node which has name=name
-    call g_tracer_find(g_tracer,name)
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list with name="//trim(name))
-
-    select case(member)
-    case ('tendency')
-       if (associated( g_tracer%tendency )) then
-          call mpp_error(NOTE, trim(sub_name) // ": Deallocating generic tracer "//trim(name)//" % "//trim(member))
-          deallocate( g_tracer%tendency )
-       endif
-       g_tracer%tendency  => array
-    case ('field')
-       if (associated( g_tracer%field )) then
-          call mpp_error(NOTE, trim(sub_name) // ": Deallocating generic tracer "//trim(name)//" % "//trim(member))
-          deallocate( g_tracer%field )
-       endif
-       g_tracer%field3d_ptr  => array
-!       call set_cray_pointer_field(g_tracer%field,array,ilb,jlb)
-
-    case default
-       call mpp_error(FATAL, trim(sub_name)//": Not a supported operation for member variable: "//trim(name)//" % "//trim(member))
-    end select
-
-  end subroutine g_tracer_set_pointer_3D
 
   !The following does not compile:
   !error #6406: Conflicting attributes or multiple declaration of name.   [FIELD]
