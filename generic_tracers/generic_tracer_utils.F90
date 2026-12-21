@@ -229,7 +229,6 @@ module g_tracer_utils
   public :: g_tracer_add
   public :: g_tracer_init
   public :: g_tracer_flux_init
-  public :: g_tracer_column_int
   public :: g_tracer_flux_at_depth
   public :: g_tracer_add_param
   public :: g_tracer_set_values
@@ -2159,127 +2158,6 @@ contains
        g_tracer => g_tracer%next
     enddo
   end subroutine g_tracer_find
-
-  subroutine g_tracer_column_int(depth, ilb, jlb, var, dzt, rho_dzt, rd, k_level, integral, caller)
-    !! Calculate the column integral for a given variable.
-    real,                         intent(in)            :: depth !! Depth over which to integrate.
-    integer,                      intent(in)            :: ilb !! Lower bound of 1st dimension of arrays.
-    integer,                      intent(in)            :: jlb !! Lower bound of 2nd dimension of arrays.
-    real, dimension(ilb:,jlb:,:), intent(in)            :: var !! Variable to integrate.
-    real, dimension(ilb:,jlb:,:), intent(in)            :: dzt !! Layer thickness (m).
-    real, dimension(ilb:,jlb:,:), intent(in)            :: rho_dzt !! Layer mass per unit area (kg m-2).
-    real, dimension(ilb:,jlb:,:), intent(inout)         :: rd
-    !! Work array: `rho_dzt` to be multiplied by `var` to do the integral (may be used in subsequent calls).
-    integer,                      intent(inout)         :: k_level
-    !! k level for maximum depth to perform the integral, if 0 then calculate `rd` array (may be used in subsequent calls).
-    !! If set greater than 0, then the work array can be used in subsequent calls for the same depth to save some
-    !! computation. Care should be taken that if `k_level` is set greater than 0 that the same depth range is used.
-    real, dimension(ilb:,jlb:),   intent(out)           :: integral !! Resulting integral of var over depth.
-    character(len=*),             intent(in), optional  :: caller !! String indicating caller of this routine, for traceback.
-
-!-----------------------------------------------------------------------
-!     local parameters
-
-    character(len=fm_string_len), parameter     :: sub_name = 'g_tracer_column_int'
-
-    character(len=256)                          :: caller_str
-    character(len=256)                          :: error_header
-    character(len=256)                          :: warn_header
-    character(len=256)                          :: note_header
-    integer                                     :: isc
-    integer                                     :: iec
-    integer                                     :: jsc
-    integer                                     :: jec
-    integer                                     :: isd
-    integer                                     :: ied
-    integer                                     :: jsd
-    integer                                     :: jed
-    integer                                     :: nk
-    integer                                     :: ntau
-    real,    dimension(:,:,:), pointer          :: grid_tmask
-    integer                                     :: i
-    integer                                     :: j
-    integer                                     :: k
-    logical                                     :: continue_calc
-    real, dimension(:,:), allocatable           :: depth_x
-
-    !  Set up the headers for stdout messages.
-
-    if (present(caller)) then
-      caller_str = trim(mod_name) // '(' // trim(sub_name) // ')[' // trim(caller) // ']'
-    else
-      caller_str = trim(mod_name) // '(' // trim(sub_name) // ')[]'
-    endif
-    error_header = '==> Error from '   // trim(caller_str) // ':'
-    warn_header =  '==> Warning from ' // trim(caller_str) // ':'
-    note_header =  '==> Note from '    // trim(caller_str) // ':'
-
-    !
-    ! Check the depth
-    !
-
-    if (depth .le. 0.0) then
-      call mpp_error(FATAL, trim(error_header) // ' Depth <= 0,0')
-    endif
-
-    !  Set up the module if not already done
-
-    call g_tracer_get_common(isc, iec, jsc, jec, isd, ied, jsd, jed, nk, ntau,  &
-         grid_tmask = grid_tmask)
-
-    !
-    ! Check the k_level
-    !
-
-    if (k_level .gt. nk) then
-      call mpp_error(FATAL, trim(error_header) // ' k_level > nk')
-    endif
-
-    !
-    !   Calculate the integral
-    !
-
-    if (k_level .le. 0) then  !{
-      allocate (depth_x(isd:ied,jsd:jed))
-      depth_x(:,:) = depth
-      rd(:,:,:) = 0.0
-      do k = 1, nk  !}
-        continue_calc = .false.
-        do j = jsc, jec  !{
-          do i = isc, iec  !{
-            if (grid_tmask(i,j,k) .gt. 0.5 .and. depth_x(i,j) .gt. 0.0) then  !{
-              k_level = k
-              if (depth_x(i,j) .gt. dzt(i,j,k)) then  !{
-                continue_calc = .true.
-                rd(i,j,k) = rho_dzt(i,j,k)
-                depth_x(i,j) = depth_x(i,j) - dzt(i,j,k)
-              else  !}{
-                rd(i,j,k) = depth_x(i,j) / dzt(i,j,k) * rho_dzt(i,j,k)
-                depth_x(i,j) = 0.0
-              endif  !}
-            endif  !}
-          enddo  !} i
-        enddo  !} j
-        if (.not. continue_calc) then
-          exit
-        endif
-      enddo  !} k
-      deallocate (depth_x)
-    endif  !}
-
-    integral(:,:) = 0.0
-    do k = 1, k_level  !}
-      do j = jsc, jec  !{
-        do i = isc, iec  !{
-          integral(i,j) = integral(i,j) + var(i,j,k) * rd(i,j,k)
-        enddo  !} i
-      enddo  !} j
-    enddo  !} k
-
-    return
-
-  end subroutine g_tracer_column_int
-
 
 !#######################################################################
   ! <SUBROUTINE NAME="g_tracer_flux_at_depth">
