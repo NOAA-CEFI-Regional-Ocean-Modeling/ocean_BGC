@@ -57,7 +57,6 @@ module generic_SF6
   public generic_SF6_register
   public generic_SF6_init
   public generic_SF6_register_diag
-  public generic_SF6_update_from_coupler
   public generic_SF6_update_from_source
   public generic_SF6_set_boundary_values
   public generic_SF6_end
@@ -360,31 +359,6 @@ contains
          diag_field_scaling_factor = 1035.0)   ! rho = 1035.0 kg/m3, converts mol/kg to mol/m3
 
   end subroutine user_add_tracers
-
-  ! <SUBROUTINE NAME="generic_SF6_update_from_coupler">
-  !  <OVERVIEW>
-  !   Modify the values obtained from the coupler if necessary.
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Currently an empty stub for SF6s.
-  !   Some tracer fields need to be modified after values are obtained from the coupler.
-  !   This subroutine is the place for specific tracer manipulations.
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call generic_SF6_update_from_coupler(tracer_list) 
-  !  </TEMPLATE>
-  !  <IN NAME="tracer_list" TYPE="type(g_tracer_type), pointer">
-  !   Pointer to the head of generic tracer list.
-  !  </IN>
-  ! </SUBROUTINE>
-  subroutine generic_SF6_update_from_coupler(tracer_list)
-    type(g_tracer_type), pointer :: tracer_list
-    character(len=fm_string_len), parameter :: sub_name = 'generic_SF6_update_from_copler'
-    !
-    !Nothing specific to be done for SF6's
-    !
-    return
-  end subroutine generic_SF6_update_from_coupler
 
   ! <SUBROUTINE NAME="generic_SF6_update_from_source">
   !  <OVERVIEW>

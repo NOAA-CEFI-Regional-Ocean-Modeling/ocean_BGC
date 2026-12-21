@@ -52,7 +52,6 @@ module generic_argon
   public do_generic_argon
   public generic_argon_register
   public generic_argon_init
-  public generic_argon_update_from_coupler
   public generic_argon_update_from_source
   public generic_argon_set_boundary_values
   public generic_argon_end
@@ -241,31 +240,6 @@ contains
 
 
   end subroutine user_add_tracers
-
-  ! <SUBROUTINE NAME="generic_argon_update_from_coupler">
-  !  <OVERVIEW>
-  !   Modify the values obtained from the coupler if necessary.
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Currently an empty stub for argons.
-  !   Some tracer fields need to be modified after values are obtained from the coupler.
-  !   This subroutine is the place for specific tracer manipulations.
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call generic_argon_update_from_coupler(tracer_list) 
-  !  </TEMPLATE>
-  !  <IN NAME="tracer_list" TYPE="type(g_tracer_type), pointer">
-  !   Pointer to the head of generic tracer list.
-  !  </IN>
-  ! </SUBROUTINE>
-  subroutine generic_argon_update_from_coupler(tracer_list)
-    type(g_tracer_type), pointer :: tracer_list
-    character(len=fm_string_len), parameter :: sub_name = 'generic_argon_update_from_copler'
-    !
-    !Nothing specific to be done for argon's
-    !
-    return
-  end subroutine generic_argon_update_from_coupler
 
   ! <SUBROUTINE NAME="generic_argon_update_from_source">
   !  <OVERVIEW>

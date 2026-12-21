@@ -54,25 +54,25 @@ module generic_tracer
   use generic_abiotic, only : as_param_abiotic
 
   use generic_age,    only : generic_age_register
-  use generic_age,    only : generic_age_init, generic_age_update_from_source,generic_age_update_from_coupler
+  use generic_age,    only : generic_age_init, generic_age_update_from_source
   use generic_age,    only : generic_age_set_boundary_values, generic_age_end, do_generic_age
 
   use generic_blres, only : generic_blres_register
-  use generic_blres, only : generic_blres_init, generic_blres_update_from_source,generic_blres_update_from_coupler
+  use generic_blres, only : generic_blres_init, generic_blres_update_from_source
   use generic_blres, only : generic_blres_set_boundary_values, generic_blres_end, do_generic_blres
 
   use generic_argon,    only : generic_argon_register
-  use generic_argon,    only : generic_argon_init, generic_argon_update_from_source,generic_argon_update_from_coupler
+  use generic_argon,    only : generic_argon_init, generic_argon_update_from_source
   use generic_argon,    only : generic_argon_set_boundary_values, generic_argon_end, do_generic_argon
 
   use generic_CFC,    only : generic_CFC_register
-  use generic_CFC,    only : generic_CFC_init, generic_CFC_update_from_source,generic_CFC_update_from_coupler
+  use generic_CFC,    only : generic_CFC_init, generic_CFC_update_from_source
   use generic_CFC,    only : generic_CFC_set_boundary_values, generic_CFC_end, do_generic_CFC
   use generic_CFC,    only : generic_CFC_register_diag
   use generic_CFC, only : as_param_cfc
 
   use generic_SF6,    only : generic_SF6_register
-  use generic_SF6,    only : generic_SF6_init, generic_SF6_update_from_source,generic_SF6_update_from_coupler
+  use generic_SF6,    only : generic_SF6_init, generic_SF6_update_from_source
   use generic_SF6,    only : generic_SF6_set_boundary_values, generic_SF6_end, do_generic_SF6
   use generic_SF6,    only : generic_SF6_register_diag
   use generic_SF6, only : as_param_sf6
@@ -89,7 +89,7 @@ module generic_tracer
 
   use generic_BLING,  only : generic_BLING_register
   use generic_BLING,  only : generic_BLING_init, generic_BLING_update_from_source,generic_BLING_register_diag
-  use generic_BLING,  only : generic_BLING_update_from_bottom,generic_BLING_update_from_coupler
+  use generic_BLING,  only : generic_BLING_update_from_bottom
   use generic_BLING,  only : generic_BLING_set_boundary_values, generic_BLING_end, do_generic_BLING
   use generic_BLING, only : as_param_bling
 
@@ -101,7 +101,7 @@ module generic_tracer
 
   use generic_COBALT,  only : generic_COBALT_register
   use generic_COBALT,  only : generic_COBALT_init, generic_COBALT_update_from_source,generic_COBALT_register_diag
-  use generic_COBALT,  only : generic_COBALT_update_from_bottom,generic_COBALT_update_from_coupler
+  use generic_COBALT,  only : generic_COBALT_update_from_bottom
   use generic_COBALT,  only : generic_COBALT_set_boundary_values, generic_COBALT_end, do_generic_COBALT
   use generic_COBALT,  only : as_param_cobalt
 

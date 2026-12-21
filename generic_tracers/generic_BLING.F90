@@ -195,7 +195,6 @@ module generic_BLING
   public generic_BLING_register
   public generic_BLING_init
   public generic_BLING_register_diag
-  public generic_BLING_update_from_coupler
   public generic_BLING_update_from_source
   public generic_BLING_update_from_bottom
   public generic_BLING_set_boundary_values
@@ -2524,29 +2523,6 @@ write (stdlogunit, generic_bling_nml)
 
   end subroutine user_add_tracers
 
-!#######################################################################
-! <SUBROUTINE NAME="generic_BLING_update_from_coupler">
-  !  <OVERVIEW>
-  !   Modify the values obtained from the coupler if necessary.
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Some tracer fields could be modified after values are obtained from the 
-  !  coupler. This subroutine is the place for specific tracer manipulations.
-  !  BLING currently does not use this.
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call generic_BLING_update_from_coupler(tracer_list) 
-  !  </TEMPLATE>
-  !  <IN NAME="tracer_list" TYPE="type(g_tracer_type), pointer">
-  !   Pointer to the head of generic tracer list.
-  !  </IN>
-  ! </SUBROUTINE>
-  subroutine generic_BLING_update_from_coupler(tracer_list)
-    type(g_tracer_type), pointer :: tracer_list
-
-    character(len=fm_string_len), parameter :: sub_name = 'generic_BLING_update_from_coupler'
-
-  end subroutine generic_BLING_update_from_coupler
 !#######################################################################
   ! <SUBROUTINE NAME="generic_BLING_update_from_bottom">
   !  <OVERVIEW>
