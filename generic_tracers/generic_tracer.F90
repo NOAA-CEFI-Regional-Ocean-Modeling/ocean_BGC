@@ -121,7 +121,6 @@ module generic_tracer
   public generic_tracer_get_list
   public do_generic_tracer
   public generic_tracer_vertdiff_G
-  public generic_tracer_get_diag_list
   public generic_tracer_coupler_accumulate
 
   !Linked Lists of all prog and diag tracers in this module
@@ -705,10 +704,5 @@ contains
     type(g_tracer_type),    pointer    :: list
     list => tracer_list
   end subroutine generic_tracer_get_list
-
-  subroutine generic_tracer_get_diag_list(list)
-    type(g_diag_type),    pointer    :: list
-    list => diag_list
-  end subroutine generic_tracer_get_diag_list
 
 end module generic_tracer

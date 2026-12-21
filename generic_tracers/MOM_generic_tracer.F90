@@ -16,7 +16,7 @@ module MOM_generic_tracer
 ! ### These imports should not reach into FMS directly ###
 use field_manager_mod, only: fm_string_len
 
-use generic_tracer, only: generic_tracer_register, generic_tracer_get_diag_list
+use generic_tracer, only: generic_tracer_register
 use generic_tracer, only: generic_tracer_init, generic_tracer_source, generic_tracer_register_diag
 use generic_tracer, only: generic_tracer_coupler_set
 use generic_tracer, only: generic_tracer_end, generic_tracer_get_list, do_generic_tracer
