@@ -23,7 +23,7 @@ use generic_tracer, only: generic_tracer_end, generic_tracer_get_list, do_generi
 use generic_tracer, only: generic_tracer_update_from_bottom,generic_tracer_vertdiff_G
 use generic_tracer, only: generic_tracer_coupler_accumulate
 
-use g_tracer_utils,   only: g_tracer_get_name,g_tracer_set_values,g_tracer_set_common,g_tracer_get_common
+use g_tracer_utils,   only: g_tracer_set_values,g_tracer_set_common,g_tracer_get_common
 use g_tracer_utils,   only: g_tracer_get_next,g_tracer_type,g_tracer_is_prog,g_tracer_flux_init
 use g_tracer_utils,   only: g_tracer_send_diag,g_tracer_get_values
 use g_tracer_utils,   only: g_tracer_get_pointer,g_tracer_get_alias,g_tracer_set_csdiag

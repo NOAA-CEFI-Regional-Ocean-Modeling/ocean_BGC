@@ -242,7 +242,6 @@ module g_tracer_utils
   public :: g_tracer_coupler_set
   public :: g_tracer_coupler_get
   public :: g_tracer_send_diag
-  public :: g_tracer_get_name
   public :: g_tracer_get_alias
   public :: g_tracer_get_next
   public :: g_tracer_register_diag
@@ -2624,18 +2623,6 @@ contains
     enddo
 
   end subroutine g_tracer_traverse
-
-  subroutine g_tracer_get_name(g_tracer,string)
-    !! Get the name of a particular tracer Node
-    type(g_tracer_type),    pointer    :: g_tracer !! Pointer to tracer node.
-    character(len=*),        intent(out) :: string !! Name of the tracer upon return.
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_get_name'
-
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    string=g_tracer%name
-  end subroutine g_tracer_get_name
 
   subroutine g_tracer_get_alias(g_tracer,string)
     type(g_tracer_type),    pointer    :: g_tracer
