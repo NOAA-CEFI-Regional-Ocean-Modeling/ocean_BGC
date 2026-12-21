@@ -253,7 +253,6 @@ module g_tracer_utils
   public :: g_tracer_set_pointer
   public :: g_tracer_print_info
   public :: g_tracer_coupler_accumulate
-  public :: g_tracer_get_src_info
   public :: g_register_diag_field
   public :: g_send_data
   public :: g_tracer_get_obc_segment_props
@@ -3066,35 +3065,6 @@ contains
     endif
 
   end subroutine g_tracer_print_info
-
-  subroutine g_tracer_get_src_info(g_tracer_list,name,src_file, src_var_name, src_var_unit, src_var_gridspec,&
-                                   src_var_record, src_var_valid_min, src_var_valid_max)
-    type(g_tracer_type),      pointer    :: g_tracer_list,g_tracer
-    character(len=*),         intent(in) :: name
-    character(len=*),         intent(out):: src_file, src_var_name, src_var_unit, src_var_gridspec
-    integer,                  intent(out):: src_var_record
-    real,                     intent(out):: src_var_valid_min, src_var_valid_max
-
-    character(len=fm_string_len), parameter :: sub_name = 'g_tracer_get_src_info'
-
-    if(.NOT. associated(g_tracer_list)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list.")
-
-    g_tracer => g_tracer_list !Local pointer. Do not change the input pointer!
-    !Find the node which has name=name
-    call g_tracer_find(g_tracer,name)
-    if(.NOT. associated(g_tracer)) call mpp_error(FATAL, trim(sub_name)//&
-         ": No tracer in the list with name="//trim(name))
-
-    src_file = g_tracer%src_file
-    src_var_name = g_tracer%src_var_name
-    src_var_unit = g_tracer%src_var_unit
-    src_var_gridspec = g_tracer%src_var_gridspec
-    src_var_record = g_tracer%src_var_record
-    src_var_valid_min = g_tracer%src_var_valid_min
-    src_var_valid_max = g_tracer%src_var_valid_max
-
-  end subroutine g_tracer_get_src_info
 
   subroutine g_tracer_get_obc_segment_props(g_tracer_list, name, obc_has, src_file, src_var_name,lfac_in,lfac_out)
     type(g_tracer_type),      pointer    :: g_tracer_list,g_tracer
