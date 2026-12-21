@@ -117,7 +117,6 @@ module generic_tracer
   public generic_tracer_source
   public generic_tracer_update_from_bottom
   public generic_tracer_coupler_set
-  public generic_tracer_coupler_zero
   public generic_tracer_end
   public generic_tracer_get_list
   public do_generic_tracer
@@ -660,26 +659,6 @@ contains
        call g_tracer_coupler_set(tracer_list,IOB_struc)
 
   end subroutine generic_tracer_coupler_set
-
-  ! <SUBROUTINE NAME="generic_tracer_coupler_zero">
-  !  <OVERVIEW>
-  !   Zero out the coupler values for each tracer
-  !  </OVERVIEW>
-  !  <DESCRIPTION>
-  !   Set the coupler arrays for ALL generic tracers to 0
-  !  </DESCRIPTION>
-  !  <TEMPLATE>
-  !   call 
-  !  </TEMPLATE>
-  !  <IN NAME="IOB_struc" TYPE="type(coupler_2d_bc_type)">
-  !   Ice Ocean Boundary flux structure
-  !  </IN>
-  ! </SUBROUTINE>
-  subroutine generic_tracer_coupler_zero(IOB_struc)
-    type(coupler_2d_bc_type), intent(inout) :: IOB_struc
-    !Generic tracer coupler values are not accumulative. No need to set them to zero
-!    call g_tracer_coupler_set(tracer_list,IOB_struc,value=0.0)
-  end subroutine generic_tracer_coupler_zero
 
   ! <SUBROUTINE NAME="generic_tracer_end">
   !  <OVERVIEW>
