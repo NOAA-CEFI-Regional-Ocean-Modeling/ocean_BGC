@@ -1384,8 +1384,8 @@ contains
     integer,dimension(isd:,jsd:),intent(in) :: grid_kmt
     type(time_type),             intent(in) :: init_time
     integer,           optional, intent(in) :: axes_i  !! FMS axis id for the nk+1 interfaces. Only used in
-                                                       !! FMS diag mode; if absent, interface diagnostics
-                                                       !! are not registered.
+                                                       !! FMS diag mode; if an interface diagnostic is registered without
+                                                       !! axes_i, run will issue FATAL error
 
     character(len=fm_string_len), parameter :: sub_name = 'g_tracer_set_common'
     integer :: i,j

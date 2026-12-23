@@ -257,8 +257,8 @@ contains
     real, dimension(:,:,:),target, intent(in) :: grid_tmask
     integer, dimension(:,:)      , intent(in) :: grid_kmt
     integer,             optional, intent(in) :: axes_i  !! FMS axis id for the nk+1 interfaces. Only used in
-                                                         !! FMS diag mode; if absent, interface diagnostics
-                                                         !! are not registered.
+                                                         !! FMS diag mode; if an interface diagnostic is registered without
+                                                         !! axes_i, run will issue FATAL error
     type(g_tracer_type), pointer    :: g_tracer,g_tracer_next
 
     character(len=fm_string_len), parameter :: sub_name = 'generic_tracer_init'
