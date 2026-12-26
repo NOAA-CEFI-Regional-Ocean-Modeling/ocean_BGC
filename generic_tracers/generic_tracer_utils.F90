@@ -51,6 +51,8 @@ module g_tracer_utils
     !! Tracer name, descriptive name, package that instantiates it
 
      character(len=fm_string_len) :: diag_name, standard_name, diag_field_units
+     character(len=fm_string_len) :: alpha_units, csurf_units
+    !! Units of the `_alpha` and `_csurf` diagnostics as they are when sent
      real :: diag_field_scaling_factor = 1.0
 
      real :: flux_gas_molwt
@@ -553,7 +555,8 @@ contains
   subroutine g_tracer_add(node_ptr, package, name, longname, units,  prog, const_init_value,init_value,&
        flux_gas, flux_gas_name, flux_runoff, flux_wetdep, flux_drydep, flux_gas_molwt, flux_gas_param, &
        flux_param, flux_bottom, btm_reservoir, move_vertical, diff_vertical, sink_rate, flux_gas_restart_file, &
-       flux_gas_type,requires_src_info,standard_name,diag_name,diag_field_units,diag_field_scaling_factor,implementation)
+       flux_gas_type,requires_src_info,standard_name,diag_name,diag_field_units,diag_field_scaling_factor,implementation, &
+       alpha_units, csurf_units)
     !! Add a new tracer (node) at the top of the list of generic tracers.
     !! This subroutine call adds an individual new tracer to the growing list of generic tracers.
     !! It then allocates all the necessary arrays for using this tracer in the Ocean model that requested it.
@@ -588,6 +591,8 @@ contains
     character(len=*),   intent(in), optional :: diag_name
     character(len=*),   intent(in), optional :: diag_field_units
     real,               intent(in), optional :: diag_field_scaling_factor
+    character(len=*),   intent(in), optional :: alpha_units !! Units of the `_alpha` diagnostic if not the same as `units`.
+    character(len=*),   intent(in), optional :: csurf_units !! Units of the `_csurf` diagnostic if not the same as `units`.
 
     !
     !       Local parameters
@@ -633,6 +638,18 @@ contains
       g_tracer%diag_field_units = trim(diag_field_units)
     else
       g_tracer%diag_field_units = trim(units)
+    endif
+
+    if (present(alpha_units)) then
+      g_tracer%alpha_units = trim(alpha_units)
+    else
+      g_tracer%alpha_units = trim(units)
+    endif
+
+    if (present(csurf_units)) then
+      g_tracer%csurf_units = trim(csurf_units)
+    else
+      g_tracer%csurf_units = trim(units)
     endif
 
     !Restart files for tracers
@@ -1074,7 +1091,7 @@ contains
          g_tracer_com%axes(1:2),       &
          g_tracer_com%init_time,       &
          'Atmospheric saturation for ' // trim(g_tracer%alias), &
-         trim(g_tracer%units),         &
+         trim(g_tracer%alpha_units),   &
          missing_value = -1.0e+20)
 
     string=trim(g_tracer%alias) // trim("_csurf")
@@ -1083,7 +1100,7 @@ contains
          g_tracer_com%axes(1:2),       &
          g_tracer_com%init_time,       &
          'Ocean surface gas concentration of ' // trim(g_tracer%alias), &
-         trim(g_tracer%units),         &
+         trim(g_tracer%csurf_units),   &
          missing_value = -1.0e+20)
 
     string=trim(g_tracer%alias) // trim("_sc_no")
@@ -1092,7 +1109,7 @@ contains
          g_tracer_com%axes(1:2),       &
          g_tracer_com%init_time,       &
          'Ocean surface Schmidt Number for ' // trim(g_tracer%alias), &
-         trim(g_tracer%units),         &
+         trim('dimensionless'),        &
          missing_value = -1.0e+20)
 
   end subroutine g_tracer_register_diag

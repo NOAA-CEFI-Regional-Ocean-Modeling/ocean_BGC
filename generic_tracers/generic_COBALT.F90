@@ -2162,7 +2162,9 @@ contains
          flux_gas_molwt = WTMO2,                                       &
          flux_gas_param = (/ as_coeff_cobalt, 9.7561e-06 /),           &
          flux_gas_restart_file  = 'ocean_cobalt_airsea_flux.res.nc',   &
-         flux_bottom= .true.             )
+         flux_bottom= .true.,                                          &
+         alpha_units = 'mol m-3 atm-1',                                &
+         csurf_units = 'mol m-3' )
     !
     !    Pdet (Sinking detrital/particulate Phosphorus)
     !

@@ -246,18 +246,18 @@ module COBALT_send_diag
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
           used = g_send_data(cobalt%id_sfc_temp, Temp(:,:,1), &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
-          used = g_send_data(phyto(DIAZ)%id_sfc_chl, cobalt%p_ndi(:,:,1,tau)*c2n*phyto(DIAZ)%theta(:,:,1), &
+          used = g_send_data(phyto(DIAZ)%id_sfc_chl, cobalt%p_ndi(:,:,1,tau)*c2n*12.0e6*phyto(DIAZ)%theta(:,:,1), &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
-          used = g_send_data(phyto(LGP)%id_sfc_chl, cobalt%p_nlg(:,:,1,tau)*c2n*phyto(LGP)%theta(:,:,1), &
+          used = g_send_data(phyto(LGP)%id_sfc_chl, cobalt%p_nlg(:,:,1,tau)*c2n*12.0e6*phyto(LGP)%theta(:,:,1), &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
-          used = g_send_data(phyto(MDP)%id_sfc_chl, cobalt%p_nmd(:,:,1,tau)*c2n*phyto(MDP)%theta(:,:,1), &
+          used = g_send_data(phyto(MDP)%id_sfc_chl, cobalt%p_nmd(:,:,1,tau)*c2n*12.0e6*phyto(MDP)%theta(:,:,1), &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
-          used = g_send_data(phyto(SMP)%id_sfc_chl, cobalt%p_nsm(:,:,1,tau)*c2n*phyto(SMP)%theta(:,:,1), &
+          used = g_send_data(phyto(SMP)%id_sfc_chl, cobalt%p_nsm(:,:,1,tau)*c2n*12.0e6*phyto(SMP)%theta(:,:,1), &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
-          used = g_send_data(cobalt%id_sfc_chl, (cobalt%p_ndi(:,:,1,tau)*c2n*phyto(DIAZ)%theta(:,:,1) + &
-            cobalt%p_nlg(:,:,1,tau)*c2n*phyto(LGP)%theta(:,:,1) + &
-            cobalt%p_nmd(:,:,1,tau)*c2n*phyto(MDP)%theta(:,:,1) + &
-            cobalt%p_nsm(:,:,1,tau)*c2n*phyto(SMP)%theta(:,:,1)), &
+          used = g_send_data(cobalt%id_sfc_chl, (cobalt%p_ndi(:,:,1,tau)*c2n*12.0e6*phyto(DIAZ)%theta(:,:,1) + &
+            cobalt%p_nlg(:,:,1,tau)*c2n*12.0e6*phyto(LGP)%theta(:,:,1) + &
+            cobalt%p_nmd(:,:,1,tau)*c2n*12.0e6*phyto(MDP)%theta(:,:,1) + &
+            cobalt%p_nsm(:,:,1,tau)*c2n*12.0e6*phyto(SMP)%theta(:,:,1)), &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)
           used = g_send_data(cobalt%id_pco2surf, cobalt%pco2_csurf, &
             model_time, rmask = grid_tmask(:,:,1), is_in=isc, js_in=jsc,ie_in=iec, je_in=jec)

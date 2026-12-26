@@ -246,7 +246,7 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     phyto(DIAZ)%id_no3lim = register_diag_field(package_name, "no3lim_Di", axes(1:3), &
-         init_time, "Ammonia Limitation of Diazo", "dimensionless", missing_value = missing_value1)
+         init_time, "Nitrate Limitation of Diazo", "dimensionless", missing_value = missing_value1)
 
     phyto(DIAZ)%id_po4lim = register_diag_field(package_name, "po4lim_Di", axes(1:3), &
          init_time, "Phosphate Limitation of Diaz. Phyto", "dimensionless", &
@@ -1278,11 +1278,11 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     cobalt%id_omega_arag = register_diag_field(package_name, "omega_arag", axes(1:3), &
-         init_time, "Carbonate Ion Saturation State for Aragonite", "mol kg-1", &
+         init_time, "Carbonate Ion Saturation State for Aragonite", "dimensionless", &
          missing_value = missing_value1)
 
     cobalt%id_omega_calc = register_diag_field(package_name, "omega_calc", axes(1:3), &
-         init_time, "Carbonate Ion Saturation State for Calcite", "mol kg-1", &
+         init_time, "Carbonate Ion Saturation State for Calcite", "dimensionless", &
          missing_value = missing_value1)
 
     !
@@ -2131,7 +2131,7 @@ module COBALT_reg_diag
          init_time, "Surface large phyto. chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(DIAZ)%id_sfc_chl = register_diag_field(package_name, "sfc_chl_di", axes(1:2), &
-         init_time, "Surface diazotroph chlorophyll", "mol kg-1", missing_value = missing_value1)
+         init_time, "Surface diazotroph chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_def_fe = register_diag_field(package_name, "sfc_def_fe_smp", axes(1:2), &
          init_time, "Surface small phyto. iron deficiency", "dimensionsless", &
@@ -2244,13 +2244,13 @@ module COBALT_reg_diag
          init_time, "Surface diazotroph Temp*Nut Lim", "none", missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_mu = register_diag_field(package_name, "sfc_mu_smp", axes(1:2), &
-         init_time, "Surface small phyto. Chl:C", "sec-1", missing_value = missing_value1)
+         init_time, "Surface small phyto. growth rate", "sec-1", missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_mu = register_diag_field(package_name, "sfc_mu_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. Chl:C", "sec-1", missing_value = missing_value1)
+         init_time, "Surface medium phyto. growth rate", "sec-1", missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_mu = register_diag_field(package_name, "sfc_mu_lgp", axes(1:2), &
-         init_time, "Surface large phyto. Chl:C", "sec-1", missing_value = missing_value1)
+         init_time, "Surface large phyto. growth rate", "sec-1", missing_value = missing_value1)
 
     phyto(DIAZ)%id_sfc_mu = register_diag_field(package_name, "sfc_mu_di", axes(1:2), &
          init_time, "Surface diazotroph growth rate", "sec-1", missing_value = missing_value1)
@@ -2610,7 +2610,7 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     cobalt%id_jdic_100 = register_diag_field(package_name, "jdic_100", axes(1:2), &
-         init_time, "integrated dissolved organic carbon tendency in the top 100m", "mol m-2 s-1", &
+         init_time, "integrated dissolved inorganic carbon tendency in the top 100m", "mol m-2 s-1", &
          missing_value = missing_value1)
 
     cobalt%id_jdin_100 = register_diag_field(package_name, "jdin_100", axes(1:2), &
@@ -2997,7 +2997,7 @@ module COBALT_reg_diag
 
     cobalt%id_thetao = register_diag_field(package_name, "temp", axes(1:3), &
          init_time, "Potential Temperature", "Celsius", missing_value = missing_value1, &
-         cmor_field_name="thetao", cmor_units="C", &
+         cmor_field_name="thetao", cmor_units="degC", &
          cmor_standard_name="sea_water_potential_temperature", &
          cmor_long_name ="Sea Water Potential Temperature")
 
