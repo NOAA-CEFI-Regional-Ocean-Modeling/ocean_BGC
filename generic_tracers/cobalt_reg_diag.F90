@@ -126,16 +126,16 @@ module COBALT_reg_diag
          init_time, "Small Phyto. Chl:C", "g Chl (g C)-1", missing_value = missing_value1)
 
     phyto(DIAZ)%id_chl = register_diag_field(package_name, "chl_Di", axes(1:3), &
-         init_time, "Diaz. Phyto. Chlorophyll", "ug Kg-1", missing_value = missing_value1)
+         init_time, "Diaz. Phyto. Chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(LGP)%id_chl = register_diag_field(package_name, "chl_Lg", axes(1:3), &
-         init_time, "Large Phyto. Chlorophyll", "ug Kg-1", missing_value = missing_value1)
+         init_time, "Large Phyto. Chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(MDP)%id_chl = register_diag_field(package_name, "chl_Md", axes(1:3), &
-         init_time, "Medium Phyto. Chlorophyll", "ug Kg-1", missing_value = missing_value1)
+         init_time, "Medium Phyto. Chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(SMP)%id_chl = register_diag_field(package_name, "chl_Sm", axes(1:3), &
-         init_time, "Small Phyto. Chlorophyll", "ug Kg-1", missing_value = missing_value1)
+         init_time, "Small Phyto. Chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(DIAZ)%id_mu = register_diag_field(package_name, "mu_Di", axes(1:3), &
          init_time, "Diaz. Phyto. Overall Growth Rate", "s-1", missing_value = missing_value1)
@@ -1812,7 +1812,7 @@ module COBALT_reg_diag
 
     cobalt%id_fcased_redis_surfresp = register_diag_field(package_name, "fcased_redis_surfresp", &
          axes(1:2), &
-         init_time, "Calcite redissolution rom sediments, surfresp", "mol m-2 s-1", &
+         init_time, "Calcite redissolution from sediments, surfresp", "mol m-2 s-1", &
          missing_value = missing_value1)
 
     cobalt%id_cased_redis_coef = register_diag_field(package_name, "cased_redis_coef", axes(1:2), &
@@ -2134,11 +2134,11 @@ module COBALT_reg_diag
          init_time, "Surface diazotroph chlorophyll", "ug kg-1", missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_def_fe = register_diag_field(package_name, "sfc_def_fe_smp", axes(1:2), &
-         init_time, "Surface small phyto. iron deficiency", "dimensionsless", &
+         init_time, "Surface small phyto. iron deficiency", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_def_fe = register_diag_field(package_name, "sfc_def_fe_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. iron deficiency", "dimensionsless", &
+         init_time, "Surface medium phyto. iron deficiency", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_def_fe = register_diag_field(package_name, "sfc_def_fe_lgp", axes(1:2), &
@@ -2150,11 +2150,11 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_felim = register_diag_field(package_name, "sfc_felim_smp", axes(1:2), &
-         init_time, "Surface small phyto. iron uptake limitation", "dimensionsless", &
+         init_time, "Surface small phyto. iron uptake limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_felim = register_diag_field(package_name, "sfc_felim_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. iron uptake limitation", "dimensionsless", &
+         init_time, "Surface medium phyto. iron uptake limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_felim = register_diag_field(package_name, "sfc_felim_lgp", axes(1:2), &
@@ -2200,11 +2200,11 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_irrlim = register_diag_field(package_name, "sfc_irrlim_smp", axes(1:2), &
-         init_time, "Surface small phyto. light limitation", "dimensionsless", &
+         init_time, "Surface small phyto. light limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_irrlim = register_diag_field(package_name, "sfc_irrlim_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. light limitation", "dimensionsless", &
+         init_time, "Surface medium phyto. light limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_irrlim = register_diag_field(package_name, "sfc_irrlim_lgp", axes(1:2), &
@@ -2256,11 +2256,11 @@ module COBALT_reg_diag
          init_time, "Surface diazotroph growth rate", "sec-1", missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_no3lim = register_diag_field(package_name, "sfc_no3lim_smp", axes(1:2), &
-         init_time, "Surface small phyto. nitrate limitation", "dimensionsless", &
+         init_time, "Surface small phyto. nitrate limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_no3lim = register_diag_field(package_name, "sfc_no3lim_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. nitrate limitation", "dimensionsless", &
+         init_time, "Surface medium phyto. nitrate limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_no3lim = register_diag_field(package_name, "sfc_no3lim_lgp", axes(1:2), &
@@ -2272,11 +2272,11 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_nh4lim = register_diag_field(package_name, "sfc_nh4lim_smp", axes(1:2), &
-         init_time, "Surface small phyto. ammonia limitation", "dimensionsless", &
+         init_time, "Surface small phyto. ammonia limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_nh4lim = register_diag_field(package_name, "sfc_nh4lim_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. ammonia limitation", "dimensionsless", &
+         init_time, "Surface medium phyto. ammonia limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_nh4lim = register_diag_field(package_name, "sfc_nh4lim_lgp", axes(1:2), &
@@ -2288,11 +2288,11 @@ module COBALT_reg_diag
          missing_value = missing_value1)
 
     phyto(SMP)%id_sfc_po4lim = register_diag_field(package_name, "sfc_po4lim_smp", axes(1:2), &
-         init_time, "Surface small phyto. phosphate limitation", "dimensionsless", &
+         init_time, "Surface small phyto. phosphate limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(MDP)%id_sfc_po4lim = register_diag_field(package_name, "sfc_po4lim_mdp", axes(1:2), &
-         init_time, "Surface medium phyto. phosphate limitation", "dimensionsless", &
+         init_time, "Surface medium phyto. phosphate limitation", "dimensionless", &
          missing_value = missing_value1)
 
     phyto(LGP)%id_sfc_po4lim = register_diag_field(package_name, "sfc_po4lim_lgp", axes(1:2), &
