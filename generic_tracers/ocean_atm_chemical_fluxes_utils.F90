@@ -138,12 +138,12 @@ contains
       real, intent(in) :: t,s
       real             :: p, a, b, c
       a = 0.824493-(4.0899e-3*t)+(7.6438e-5*(t**2))-(8.2467e-7*(t**3))+(5.3875e-9*(t**4))
-      b = -5.72466e-3+(1.0277e-4*t)-(1.6546e-6*(t**2))
+      b = -5.72466e-3+(1.0227e-4*t)-(1.6546e-6*(t**2))
       c = 4.8314e-4
       ! density of pure water
       p = 999.842594+(6.793952e-2*t)-(9.09529e-3*(t**2))+(1.001685e-4*(t**3))-(1.120083e-6*(t**4))+(6.536332e-9*(t**5))
       !salinity correction
-      p = (p+(a*s)+(b*(s**(1.5)))+(c*s))
+      p = (p+(a*s)+(b*(s**(1.5)))+(c*(s*s)))
     end function p_sw
 
     function d_wc(t,s,vb) result(d)
